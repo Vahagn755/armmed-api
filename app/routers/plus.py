@@ -1,6 +1,9 @@
 import os
+import re
+from pathlib import Path
 
 from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from ..cases import load_lic_answers
@@ -135,3 +138,19 @@ def lic_answers(spec: str, db: Session = Depends(get_db), user: User = Depends(g
     if spec not in _lic_cache:
         _lic_cache[spec] = load_lic_answers(get_settings().cases_dir, spec)
     return {"answers": _lic_cache[spec]}
+
+
+# ---------- Բժշկական անգլերեն. 2–6-րդ դասերի ձայնը՝ միայն Plus-ի համար ----------
+_ENG_DIR = Path(__file__).resolve().parents[2] / "audio_eng"
+
+
+@router.get("/eng/audio/{name}")
+def eng_audio(name: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    if not re.fullmatch(r"[2-6]_\d{2}\.mp3", name):
+        raise HTTPException(404, "not found")
+    if not plus_svc.user_has_plus(db, user.telegram_id):
+        raise HTTPException(403, "plus_required")
+    path = _ENG_DIR / name
+    if not path.is_file():
+        raise HTTPException(404, "not found")
+    return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
