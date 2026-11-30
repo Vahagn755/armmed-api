@@ -79,8 +79,15 @@ def record_lic_purchase(db: Session, telegram_id: int, spec: str, charge_id: str
     return True
 
 
+def owner_ids() -> set[str]:
+    """Render-ում OWNER_IDS=123456,789 (Telegram id-ներ, ստորակետով). այս հաշիվները ստանում են Plus և բոլոր ուղղությունները անվճար։"""
+    return {x.strip() for x in (os.getenv("OWNER_IDS") or "").split(",") if x.strip()}
+
+
 def plus_status(db: Session, telegram_id: int) -> dict:
     """{'active': bool, 'lifetime': bool, 'until': datetime|None}։"""
+    if str(telegram_id) in owner_ids():  # սեփականատեր. ամեն ինչ անվճար
+        return {"active": True, "lifetime": True, "until": None}
     rows = db.execute(select(Purchase.expires_at).where(Purchase.telegram_id == telegram_id)).all()
     now = now_utc()
     until = None

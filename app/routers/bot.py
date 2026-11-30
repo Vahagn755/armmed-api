@@ -267,9 +267,9 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
     text = (msg.get("text") or "").strip()
     chat = (msg.get("chat") or {}).get("id")
     cmd = text.split("@")[0].split()[0] if text.startswith("/") else ""
-    if chat and msg.get("chat", {}).get("type") == "private" and cmd in ("/paysupport", "/terms", "/help"):
+    if chat and msg.get("chat", {}).get("type") == "private" and cmd in ("/paysupport", "/terms", "/help", "/myid"):
         try:
-            _call("sendMessage", {"chat_id": chat, "text": PAYSUPPORT if cmd == "/paysupport" else TERMS if cmd == "/terms" else HELP})
+            _call("sendMessage", {"chat_id": chat, "text": PAYSUPPORT if cmd == "/paysupport" else TERMS if cmd == "/terms" else HELP if cmd == "/help" else "Քո Telegram ID-ն՝ " + str((msg.get("from") or {}).get("id"))})
         except Exception as e:
             log.warning("info reply failed: %s", e)
         return {"ok": True}
