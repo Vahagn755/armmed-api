@@ -140,6 +140,29 @@ def lic_answers(spec: str, db: Session = Depends(get_db), user: User = Depends(g
     return {"answers": _lic_cache[spec]}
 
 
+_plus_ans_cache: dict | None = None
+
+
+@router.get("/answers")
+def plus_answers(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Plus քեյսերի (ուղղության առաջին 5-ից հետո) ճիշտ պատասխանները և բացատրությունները՝ միայն Plus-ի համար։
+    Հավելվածի HTML-ում այս պատասխանները չկան, որպեսզի հանրային ֆայլից չկարդացվեն։"""
+    global _plus_ans_cache
+    if not plus_svc.user_has_plus(db, user.telegram_id):
+        raise HTTPException(403, "plus_required")
+    if _plus_ans_cache is None:
+        import json
+        out = {}
+        for path in sorted(Path(get_settings().cases_dir).glob("*.json")):
+            if path.name.startswith("lic_"):
+                continue
+            for c in json.loads(path.read_text(encoding="utf-8")):
+                if plus_svc.is_plus_case(c["id"]):
+                    out[c["id"]] = {"c": c["correctOptionIndex"], "why": c.get("explanation") or ""}
+        _plus_ans_cache = out
+    return {"answers": _plus_ans_cache}
+
+
 # ---------- Բժշկական անգլերեն. 2–6-րդ դասերի ձայնը՝ միայն Plus-ի համար ----------
 _ENG_DIR = Path(__file__).resolve().parents[2] / "audio_eng"
 
