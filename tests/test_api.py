@@ -1,0 +1,157 @@
+from datetime import datetime
+
+import pytest
+
+from conftest import init_headers, webhook
+
+
+def answer(client, h, cid, idx):
+    return client.post("/api/score/answer", json={"case_id": cid, "selected_index": idx}, headers=h)
+
+
+def test_health(client):
+    assert client.get("/health").json() == {"ok": True}
+    assert client.get("/health/db").json()["db"] is True
+
+
+def test_auth_required(client):
+    assert client.get("/api/plus/me").status_code == 401
+    assert client.get("/api/plus/me", headers={"Authorization": "tma garbage"}).status_code == 401
+
+
+def test_first_try_correct_gets_points(client, key, free_cases):
+    h = init_headers(1001)
+    cid = free_cases[0]
+    r = answer(client, h, cid, key[cid]).json()
+    assert r["correct"] and r["points_awarded"] == 10
+    again = answer(client, h, cid, key[cid]).json()  # նույն քեյսից կրկին միավոր չկա
+    assert again["points_awarded"] == 0 and again["already_solved"]
+
+
+def test_wrong_then_right_gives_no_points(client, key, free_cases):
+    h = init_headers(1002)
+    cid = free_cases[1]
+    assert answer(client, h, cid, (key[cid] + 1) % 4).json()["points_awarded"] == 0
+    r = answer(client, h, cid, key[cid]).json()
+    assert r["correct"] and r["points_awarded"] == 0  # տարբերակները հերթով փորձելով ֆարմինգ չի լինում
+
+
+def test_rate_limit(client, key, free_cases):
+    h = init_headers(1003)
+    codes = [answer(client, h, cid, key[cid]).status_code for cid in free_cases[10:40]]
+    assert codes.count(200) == 15 and 429 in codes
+
+
+def test_plus_case_locked_for_free_user(client, key, plus_cases):
+    h = init_headers(1004)
+    assert answer(client, h, plus_cases[0], key[plus_cases[0]]).status_code == 403
+    assert client.get("/api/plus/answers", headers=h).status_code == 403
+
+
+def test_owner_gets_everything(client, key, plus_cases, monkeypatch):
+    monkeypatch.setenv("OWNER_IDS", "1005")
+    h = init_headers(1005)
+    assert client.get("/api/plus/me", headers=h).json()["is_plus"] is True
+    ans = client.get("/api/plus/answers", headers=h).json()["answers"]
+    assert ans[plus_cases[0]]["c"] == key[plus_cases[0]]
+    assert answer(client, h, plus_cases[1], key[plus_cases[1]]).status_code == 200
+
+
+def test_duel_time_cannot_be_faked(client, key, free_cases):
+    a, b = init_headers(1010, "A"), init_headers(1011, "B")
+    ids = free_cases[50:55]
+    code = client.post("/api/duels", json={"case_ids": ids}, headers=a).json()["code"]
+    client.post(f"/api/duels/{code}/join", headers=b)
+    client.post(f"/api/duels/{code}/start", headers=a)
+    client.post(f"/api/duels/{code}/result", json={"answers": [key[i] for i in ids], "time_sec": 0}, headers=a)
+    r = client.post(f"/api/duels/{code}/result", json={"answers": [key[i] for i in ids], "time_sec": 0}, headers=b).json()
+    assert r["creator"]["time"] >= 15 and r["opponent"]["time"] >= 15
+
+
+def test_duel_rejects_plus_cases(client, plus_cases):
+    h = init_headers(1012)
+    r = client.post("/api/duels", json={"case_ids": plus_cases[:5]}, headers=h)
+    assert r.status_code == 400
+
+
+def test_refund_revokes_plus(client):
+    from app.database import SessionLocal
+    from app.services import entitlements as e
+    db = SessionLocal()
+    e.record_purchase(db, 1020, "CH-REFUND", 99, plan="1m")
+    assert e.user_has_plus(db, 1020)
+    db.close()
+    webhook(client, {"message": {"chat": {"id": 1020, "type": "private"}, "from": {"id": 1020},
+                                  "refunded_payment": {"telegram_payment_charge_id": "CH-REFUND"}}})
+    db = SessionLocal()
+    assert not e.user_has_plus(db, 1020)
+    db.close()
+
+
+def test_bot_info_commands(client, sent):
+    for cmd, needle in (("/paysupport", "Վճարումներ"), ("/terms", "Պայմաններ"), ("/myid", "1030")):
+        sent.clear()
+        webhook(client, {"message": {"chat": {"id": 1030, "type": "private"}, "from": {"id": 1030}, "text": cmd}})
+        assert needle in sent[0][1]["text"]
+
+
+def test_webhook_rejects_bad_secret(client):
+    r = client.post("/telegram/webhook", json={}, headers={"x-telegram-bot-api-secret-token": "nope"})
+    assert r.status_code == 403
+
+
+def test_reminders_once_per_day_only_if_inactive(client, sent, monkeypatch):
+    from app.routers import remind
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 1, 19, 0, tzinfo=tz)
+
+    monkeypatch.setattr(remind, "datetime", FakeDT)
+    h = init_headers(1040)
+    client.get("/api/plus/me", headers=h)  # ստեղծում է օգտատիրոջը
+    assert client.put("/api/remind", json={"enabled": True}, headers=h).json()["enabled"] is True
+    sent.clear()
+    assert client.post("/api/cron/remind").json()["sent"] >= 1
+    assert any(p["chat_id"] == 1040 for m, p in sent)
+    sent.clear()
+    assert client.post("/api/cron/remind").json()["sent"] == 0  # նույն օրը կրկին չի ուղարկում
+
+
+def test_reminder_outside_hours(client, monkeypatch):
+    from app.routers import remind
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 1, 9, 0, tzinfo=tz)
+
+    monkeypatch.setattr(remind, "datetime", FakeDT)
+    assert client.post("/api/cron/remind").json()["skipped"] == "outside_hours"
+
+
+def test_web_login_flow(client, sent):
+    st = client.post("/api/auth/web/start").json()
+    code = st["code"]
+    assert client.get("/api/auth/web/poll", params={"code": code}).json() == {"pending": True}
+    webhook(client, {"message": {"chat": {"id": 1050, "type": "private"}, "from": {"id": 1050, "first_name": "W"},
+                                  "text": "/start login_" + code}})
+    # առանց կոճակի հաստատման token չի տրվում
+    assert client.get("/api/auth/web/poll", params={"code": code}).json() == {"pending": True}
+    webhook(client, {"callback_query": {"id": "1", "from": {"id": 1050, "first_name": "W"}, "data": "lg:" + code,
+                                         "message": {"chat": {"id": 1050}, "message_id": 5}}})
+    tok = client.get("/api/auth/web/poll", params={"code": code}).json()["token"]
+    assert client.get("/api/plus/me", headers={"Authorization": "web " + tok}).status_code == 200
+    assert client.get("/api/auth/web/poll", params={"code": code}).json() == {"pending": True}  # token-ը մեկանգամյա է
+    assert client.get("/api/plus/me", headers={"Authorization": "web wrong"}).status_code == 401
+
+
+def test_web_login_cannot_be_confirmed_twice_by_others(client):
+    code = client.post("/api/auth/web/start").json()["code"]
+    for uid in (1060, 1061):
+        webhook(client, {"callback_query": {"id": "1", "from": {"id": uid, "first_name": "X"}, "data": "lg:" + code,
+                                             "message": {"chat": {"id": uid}, "message_id": 1}}})
+    tok = client.get("/api/auth/web/poll", params={"code": code}).json()["token"]
+    me = client.get("/api/plus/me", headers={"Authorization": "web " + tok})
+    assert me.status_code == 200  # առաջին հաստատողի հաշիվն է, երկրորդը չի վերագրում
