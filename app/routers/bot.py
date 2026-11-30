@@ -68,7 +68,7 @@ def register_webhook() -> None:
             _call("setWebhook", {
                 "url": PUBLIC_URL.rstrip("/") + "/telegram/webhook",
                 "secret_token": _secret(),
-                "allowed_updates": ["message", "pre_checkout_query"],
+                "allowed_updates": ["message", "pre_checkout_query", "callback_query"],
             })
             log.info("Telegram webhook registered")
             _call("setMyCommands", {"commands": [
@@ -165,6 +165,29 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
             log.warning("answerPreCheckoutQuery failed: %s", e)
         return {"ok": True}
 
+    cbq = update.get("callback_query")
+    if cbq:  # «Հաստատել մուտքը» կոճակ (կայք-հավելվածի մուտք)
+        data = str(cbq.get("data") or "")
+        who = cbq.get("from") or {}
+        ok = False
+        if data.startswith("lg:") and who.get("id"):
+            from ..database import SessionLocal
+            from .webauth import confirm
+            db = SessionLocal()
+            try:
+                ok = confirm(db, data[3:], int(who["id"]), who.get("first_name") or "")
+            finally:
+                db.close()
+        try:
+            _call("answerCallbackQuery", {"callback_query_id": cbq["id"], "text": "✅ Մուտքը հաստատվեց" if ok else "Հղումը ժամկետանց է, փորձիր նորից"})
+            m = cbq.get("message") or {}
+            if m.get("chat") and m.get("message_id"):
+                _call("editMessageText", {"chat_id": m["chat"]["id"], "message_id": m["message_id"],
+                                          "text": "✅ Մուտքը հաստատվեց։ Վերադարձիր հավելված։" if ok else "Հղումը ժամկետանց է։ Սեղմիր «Մուտք» հավելվածում նորից։"})
+        except Exception as e:
+            log.warning("login confirm reply failed: %s", e)
+        return {"ok": True}
+
     msg = update.get("message") or {}
     rp = msg.get("refunded_payment")
     if rp:  # Stars-ի վերադարձ. հանում ենք հասանելիությունը
@@ -253,6 +276,13 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
     if chat and msg.get("chat", {}).get("type") == "private" and text.startswith("/start"):
         arg = text.split(maxsplit=1)[1].strip() if len(text.split(maxsplit=1)) > 1 else ""
         uid = (msg.get("from") or {}).get("id")
+        if arg.startswith("login_") and uid:
+            try:
+                _call("sendMessage", {"chat_id": chat, "text": "🔐 Մուտք MedQuiz Armenia կայք-հավելված։\nՍեղմիր «Հաստատել» միայն եթե հենց դու սեղմեցիր «Մուտք Telegram-ով» քո սարքում։ Այլապես անտեսիր այս հաղորդագրությունը։",
+                                      "reply_markup": {"inline_keyboard": [[{"text": "✅ Հաստատել մուտքը", "callback_data": "lg:" + arg[6:]}]]}})
+            except Exception as e:
+                log.warning("login prompt failed: %s", e)
+            return {"ok": True}
         if arg.startswith("gift_") and uid:
             _handle_gift_start(chat, uid, arg[5:])
             return {"ok": True}

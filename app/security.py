@@ -50,6 +50,27 @@ def validate_init_data(init_data: str, bot_token: str, max_age: int, now: float 
     return user
 
 
+WEB_SESSION_DAYS = 90
+
+
+def _web_user(db: Session, token: str) -> User:
+    from datetime import datetime, timedelta, timezone
+    from .models import WebSession
+    th = hashlib.sha256(token.encode()).hexdigest()
+    ws = db.scalar(select(WebSession).where(WebSession.token_hash == th))
+    if ws is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid session")
+    ca = ws.created_at if ws.created_at.tzinfo else ws.created_at.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) - ca > timedelta(days=WEB_SESSION_DAYS):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expired")
+    user = db.scalar(select(User).where(User.telegram_id == ws.telegram_id))
+    if user is None:
+        user = User(telegram_id=ws.telegram_id, first_name="")
+        db.add(user)
+        db.commit()
+    return user
+
+
 def get_current_user(
     authorization: str = Header(default=""),
     db: Session = Depends(get_db),
@@ -57,6 +78,8 @@ def get_current_user(
 ) -> User:
     """Սպասում է `Authorization: tma <initData>` header։ Ստեղծում/թարմացնում է օգտատիրոջը։"""
     scheme, _, init_data = authorization.partition(" ")
+    if scheme.lower() == "web" and init_data:  # կայք-հավելված (PWA)՝ մուտք բոտի հաստատմամբ
+        return _web_user(db, init_data)
     if scheme.lower() != "tma" or not init_data:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing Telegram initData")
     try:

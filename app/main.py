@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .cases import load_answer_key
 from .config import get_settings
 from .database import Base, engine
-from .routers import bot, duels, leaderboard, league, plus, progress, remind, score
+from .routers import bot, duels, leaderboard, league, plus, progress, remind, score, webauth
 
 
 @asynccontextmanager
@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
     app.include_router(league.router)
     app.include_router(progress.router)
     app.include_router(remind.router)
+    app.include_router(webauth.router)
     app.include_router(bot.router)
 
     @app.get("/health")
