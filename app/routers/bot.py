@@ -28,6 +28,25 @@ WELCOME = (
 )
 
 
+SUPPORT_CONTACT = os.getenv("SUPPORT_CONTACT", "")  # օր.՝ @your_username (Render-ում կարելի է դնել)
+PAYSUPPORT = (
+    "💳 Վճարումներ և վերադարձ\n\n"
+    "• Վճարումը կատարվում է Telegram Stars-ով։ Հասանելիությունը բացվում է անմիջապես։\n"
+    "• Եթե վճարեցիր, բայց բաժինը չբացվեց, կամ պատահաբար գնեցիր, գրիր այստեղ՝ պատասխանելով այս հաղորդագրությանը կամ գրիր ադմինին"
+    + (f" ({SUPPORT_CONTACT})" if SUPPORT_CONTACT else "") + "։\n"
+    "• Վերադարձ հնարավոր է գնումից հետո 7 օրվա ընթացքում, եթե օգտվածությունը աննշան է։ Վերադարձվելու դեպքում հասանելիությունը ավտոմատ փակվում է։\n"
+    "• Plus-ի ամսական բաժանորդագրությունը չեղարկելու համար՝ Telegram → Կարգավորումներ → Բաժանորդագրություններ։"
+)
+TERMS = (
+    "📄 Պայմաններ\n\n"
+    "• Հավելվածը ուսումնական նպատակով է և չի փոխարինում պրոտոկոլներին, բժշկի որոշմանը կամ պաշտոնական ուսումնական նյութերին։\n"
+    "• Հարցերի և պատասխանների մի մասը (հատկապես լիցենզիայի քննության բաժինը) նախնական է և կարող է սխալներ պարունակել։ Սխալ նկատելու դեպքում գրիր մեզ։\n"
+    "• Վճարովի հասանելիությունը անձնական է և չի փոխանցվում։\n"
+    "• Աղյուսակում ցուցադրվում է քո անունը. կարող ես թաքցնել քեզ հավելվածի աղյուսակի բաժնում։"
+)
+HELP = "🩺 /start՝ բացել քվիզը\n💳 /paysupport՝ վճարումներ և վերադարձ\n📄 /terms՝ պայմաններ"
+
+
 def _secret() -> str:
     # webhook-ի գաղտնի նշան՝ ստացվում է բոտի token-ից (նոր env փոփոխական պետք չէ)
     return hashlib.sha256(("wh:" + get_settings().bot_token).encode()).hexdigest()[:48]
@@ -52,6 +71,11 @@ def register_webhook() -> None:
                 "allowed_updates": ["message", "pre_checkout_query"],
             })
             log.info("Telegram webhook registered")
+            _call("setMyCommands", {"commands": [
+                {"command": "start", "description": "Բացել քվիզը"},
+                {"command": "paysupport", "description": "Վճարումներ և վերադարձ"},
+                {"command": "terms", "description": "Պայմաններ"},
+            ]})
         except Exception as e:  # սերվերը չպետք է ընկնի
             log.warning("setWebhook failed: %s", e)
     threading.Thread(target=run, daemon=True).start()
@@ -142,6 +166,16 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
         return {"ok": True}
 
     msg = update.get("message") or {}
+    rp = msg.get("refunded_payment")
+    if rp:  # Stars-ի վերադարձ. հանում ենք հասանելիությունը
+        from ..database import SessionLocal
+        from ..services.entitlements import revoke_charge
+        db = SessionLocal()
+        try:
+            revoke_charge(db, str(rp.get("telegram_payment_charge_id")))
+        finally:
+            db.close()
+        return {"ok": True}
     sp = msg.get("successful_payment")
     if sp and sp.get("currency") == "XTR":
         payer = (msg.get("from") or {}).get("id")
@@ -209,6 +243,13 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
 
     text = (msg.get("text") or "").strip()
     chat = (msg.get("chat") or {}).get("id")
+    cmd = text.split("@")[0].split()[0] if text.startswith("/") else ""
+    if chat and msg.get("chat", {}).get("type") == "private" and cmd in ("/paysupport", "/terms", "/help"):
+        try:
+            _call("sendMessage", {"chat_id": chat, "text": PAYSUPPORT if cmd == "/paysupport" else TERMS if cmd == "/terms" else HELP})
+        except Exception as e:
+            log.warning("info reply failed: %s", e)
+        return {"ok": True}
     if chat and msg.get("chat", {}).get("type") == "private" and text.startswith("/start"):
         arg = text.split(maxsplit=1)[1].strip() if len(text.split(maxsplit=1)) > 1 else ""
         uid = (msg.get("from") or {}).get("id")

@@ -137,6 +137,26 @@ def join_duel(code: str, db: Session = Depends(get_db), user: User = Depends(get
     return _view(d, tid)
 
 
+@router.post("/{code}/start")
+def start_duel(code: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Հավելվածը կանչում է, երբ խաղացողը սկսում է լուծել։ Սերվերը հիշում է ժամը, որպեսզի time_sec-ը չկեղծվի։"""
+    d = _get(db, code)
+    role = _role(d, user.telegram_id)
+    if role == "none":
+        raise HTTPException(403, "not_in_duel")
+    now = datetime.now(timezone.utc)
+    if role == "creator" and d.c_started is None:
+        d.c_started = now
+    elif role == "opponent" and d.o_started is None:
+        d.o_started = now
+    db.commit()
+    return {"ok": True}
+
+
+def _aware(dt):
+    return dt if dt is None or dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
 @router.post("/{code}/result")
 def submit_result(code: str, body: DuelResultIn, request: Request, db: Session = Depends(get_db),
                   user: User = Depends(get_current_user)):
@@ -149,6 +169,12 @@ def submit_result(code: str, body: DuelResultIn, request: Request, db: Session =
     key = request.app.state.answer_key
     ids = d.case_ids.split(",")
     score = sum(1 for cid, a in zip(ids, body.answers) if key.get(cid) == a)
+    # ժամանակը չի կարող լինել սերվերում չափվածից կամ ֆիզիկապես հնարավոր նվազագույնից փոքր
+    started = _aware(d.c_started if role == "creator" else d.o_started)
+    floor = 3 * N_CASES
+    if started is not None:
+        floor = max(floor, int((datetime.now(timezone.utc) - started).total_seconds()))
+    body.time_sec = max(body.time_sec, floor)
     if role == "creator":
         d.c_score, d.c_time = score, body.time_sec
     else:

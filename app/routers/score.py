@@ -8,7 +8,7 @@ from ..schemas import AnswerIn, AnswerOut
 from ..security import get_current_user
 from ..services import leaderboard as lb
 from ..services import entitlements as plus_svc
-from ..services.scoring import UnknownCase, submit_answer
+from ..services.scoring import TooFast, UnknownCase, submit_answer
 
 router = APIRouter(prefix="/api/score", tags=["score"])
 
@@ -32,6 +32,8 @@ def answer(
         )
     except UnknownCase:
         raise HTTPException(404, "Unknown case_id")
+    except TooFast:
+        raise HTTPException(429, "too_fast")
     return AnswerOut(
         correct=res.correct,
         already_solved=res.already_solved,

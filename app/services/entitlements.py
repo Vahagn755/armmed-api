@@ -145,3 +145,20 @@ def redeem_gift(db: Session, code: str, redeemer_id: int):
 
 def list_gifts(db: Session, buyer_id: int):
     return list(db.scalars(select(Gift).where(Gift.buyer_id == buyer_id).order_by(Gift.id.desc()).limit(20)))
+
+
+def revoke_charge(db: Session, charge_id: str) -> bool:
+    """Վերադարձված (refund) վճարման դեպքում հանում է համապատասխան հասանելիությունը։ Նվերի դեպքում՝ նաև ակտիվացված Plus-ը։"""
+    found = False
+    for model in (Purchase, LicPurchase):
+        for row in db.scalars(select(model).where(model.charge_id == charge_id)):
+            db.delete(row)
+            found = True
+    g = db.scalar(select(Gift).where(Gift.charge_id == charge_id))
+    if g:
+        for row in db.scalars(select(Purchase).where(Purchase.charge_id == f"gift-{g.code}")):
+            db.delete(row)
+        db.delete(g)
+        found = True
+    db.commit()
+    return found

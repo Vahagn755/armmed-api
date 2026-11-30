@@ -100,6 +100,8 @@ class Duel(Base):
     o_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     o_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    c_started: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # երբ ստեղծողը սկսեց լուծել (սերվերի ժամանակ)
+    o_started: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Progress(Base):
@@ -126,3 +128,27 @@ class LicPurchase(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     __table_args__ = (UniqueConstraint("telegram_id", "spec", name="uq_lic_user_spec"),)
+
+
+class CaseAttempt(Base):
+    """Քեյսի առաջին փորձը։ Միավորը տրվում է միայն եթե առաջին փորձն է ճիշտ (կանխում է 4 տարբերակները հերթով փորձելով «ֆարմինգը»)։"""
+
+    __tablename__ = "case_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    case_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+    __table_args__ = (UniqueConstraint("user_id", "case_id", name="uq_attempt_user_case"),)
+
+
+class Reminder(Base):
+    """Օրական հիշեցման համաձայնություն (opt-in)։"""
+
+    __tablename__ = "reminders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    last_sent: Mapped[date | None] = mapped_column(Date, nullable=True)

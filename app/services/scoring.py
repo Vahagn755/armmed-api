@@ -1,16 +1,24 @@
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..models import SolvedCase, User
+from ..models import CaseAttempt, SolvedCase, User
 
 
 class UnknownCase(Exception):
     pass
+
+
+class TooFast(Exception):
+    pass
+
+
+MAX_PER_MINUTE = 15   # մարդը 4 վայրկյանից արագ քեյս չի լուծում
+MAX_PER_DAY = 400
 
 
 @dataclass
@@ -53,7 +61,25 @@ def submit_answer(
     already = db.scalar(select(SolvedCase.id).where(SolvedCase.user_id == user.id, SolvedCase.case_id == case_id))
     awarded = 0
 
-    if correct and already is None:
+    # առաջին փորձի կանոն + արագության սահման (բոտերի և տարբերակները հերթով փորձելու դեմ)
+    first_try = False
+    if already is None:
+        had = db.scalar(select(CaseAttempt.id).where(CaseAttempt.user_id == user.id, CaseAttempt.case_id == case_id))
+        if had is None:
+            now = datetime.now(timezone.utc)
+            n_min = db.scalar(select(func.count(CaseAttempt.id)).where(CaseAttempt.user_id == user.id, CaseAttempt.created_at > now - timedelta(minutes=1))) or 0
+            n_day = db.scalar(select(func.count(CaseAttempt.id)).where(CaseAttempt.user_id == user.id, CaseAttempt.created_at > now - timedelta(days=1))) or 0
+            if n_min >= MAX_PER_MINUTE or n_day >= MAX_PER_DAY:
+                db.rollback()
+                raise TooFast()
+            try:
+                db.add(CaseAttempt(user_id=user.id, case_id=case_id))
+                db.flush()
+                first_try = True
+            except IntegrityError:
+                db.rollback()
+
+    if correct and already is None and first_try:
         try:
             db.add(SolvedCase(user_id=user.id, case_id=case_id, points=points_per_case))
             db.flush()  # UNIQUE (user_id, case_id) պաշտպանում է զուգահեռ հարցումներից
