@@ -38,7 +38,8 @@ LIC_FREE = int(os.getenv("LIC_FREE") or "50")            # լիցենզիայի 
 LIC_PRICE_STARS = int(os.getenv("LIC_PRICE_STARS") or "250")  # ≈ $4.99
 LIC_SPECS = ("trauma", "family", "forensic", "ent", "pedsurg", "thoracic", "urology", "rehab", "pedrehab",
              "internal", "obgyn", "peds", "anes", "emerg", "oph",
-             "hema", "rheum", "cardio", "pulm", "endo", "nephro", "gastro")
+             "hema", "rheum", "cardio", "pulm", "endo", "nephro", "gastro",
+             "inf", "vasc", "cardsurg", "radio", "onc", "abdsurg", "neurosurg")
 
 
 def lic_spec(case_id: str) -> str | None:
