@@ -11,6 +11,7 @@ class PlayerRow(BaseModel):
     cases_solved: int
     streak_days: int
     is_me: bool = False
+    avatar: str | None = None
 
 
 class MyStats(BaseModel):
@@ -22,6 +23,7 @@ class MyStats(BaseModel):
     cases_solved: int
     streak_days: int
     is_hidden: bool
+    avatar: str | None = None
 
 
 class TopResponse(BaseModel):

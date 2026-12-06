@@ -8,6 +8,7 @@ from ..models import User
 from ..schemas import MyStats, PlayerRow, TopResponse, VisibilityIn
 from ..security import get_current_user
 from ..services import leaderboard as lb
+from .avatar import avatar_url
 
 router = APIRouter(prefix="/api/leaderboard", tags=["leaderboard"])
 
@@ -22,6 +23,7 @@ def _my_stats(db: Session, user: User) -> MyStats:
         cases_solved=user.cases_solved,
         streak_days=user.streak_days,
         is_hidden=user.is_hidden,
+        avatar=avatar_url(user.id),
     )
 
 
@@ -42,6 +44,7 @@ def top_players(
             cases_solved=u.cases_solved,
             streak_days=u.streak_days,
             is_me=(u.id == user.id),
+            avatar=avatar_url(u.id),
         )
         for i, u in enumerate(rows, start=1)
     ]

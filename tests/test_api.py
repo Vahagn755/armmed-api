@@ -204,3 +204,19 @@ def test_owner_notified_on_purchase(client, sent, monkeypatch):
                                             "telegram_payment_charge_id": "own-1"}}})
     msgs = [p for m, p in sent if m == "sendMessage" and p.get("chat_id") == 555]
     assert msgs and "250" in msgs[0]["text"] and "Արամ" in msgs[0]["text"]
+
+
+def test_avatar_signed_url(client, monkeypatch):
+    from app.routers import avatar
+    h = init_headers(1090)
+    url = client.get("/api/avatar/me", headers=h).json()["url"]
+    assert url.startswith("/api/avatar/") and url.endswith(".jpg")
+    monkeypatch.setattr(avatar, "_fetch", lambda tid: b"\xff\xd8jpeg")
+    avatar._cache.clear()
+    r = client.get(url)
+    assert r.status_code == 200 and r.content == b"\xff\xd8jpeg"
+    uid = url.split("/")[-1].split("-")[0]
+    assert client.get(f"/api/avatar/{uid}-0000000000000000.jpg").status_code == 404
+    monkeypatch.setattr(avatar, "_fetch", lambda tid: None)
+    avatar._cache.clear()
+    assert client.get(url).status_code == 404
