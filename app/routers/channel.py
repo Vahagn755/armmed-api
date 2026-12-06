@@ -32,7 +32,7 @@ def _pool() -> list[dict]:
     out = []
     for path in sorted(Path(get_settings().cases_dir).glob("cases_*.json")):
         for c in json.loads(path.read_text(encoding="utf-8")):
-            if is_plus_case(c["id"]) or not c.get("explanation"):
+            if is_plus_case(c["id"]) or not c.get("explanation") or c["id"].startswith("ecg_"):  # ԷԿԳ-ն առանց նկարի իմաստ չունի
                 continue
             if len(c["question"]) <= 270 and 2 <= len(c["options"]) <= 10 and all(len(o) <= 100 for o in c["options"]):
                 out.append(c)

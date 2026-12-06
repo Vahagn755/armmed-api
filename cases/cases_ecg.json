@@ -1,0 +1,828 @@
+[
+ {
+  "id": "ecg_001",
+  "category": "ԷԿԳ",
+  "question": "25-ամյա առողջ ուսանողը անցնում է պլանային բուժզննում, գանգատներ չունի։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Սինուսային բրադիկարդիա",
+   "I աստիճանի AV բլոկադա",
+   "Նախասրտերի ֆիբրիլյացիա",
+   "Սինուսային ռիթմ, հաճախականությունը ~75/րոպե"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Ամեն QRS-ից առաջ կա դրական P, PR-ը նորմալ է (0,16 վ), ռիթմը կանոնավոր է։ R-երի միջև 4 մեծ վանդակ է՝ 300 ÷ 4 = 75/րոպե։ Սա նորմալ սինուսային ռիթմ է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_002",
+  "category": "ԷԿԳ",
+  "question": "68-ամյա կինը գանգատվում է գլխապտույտից և թուլությունից։ ԶՃ՝ 85/50։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ռիթմը և առաջին դեղը։",
+  "options": [
+   "Սինուսային բրադիկարդիա, ատրոպին 1 մգ ն/ե",
+   "Սինուսային ռիթմ, բուժում պետք չէ",
+   "Լրիվ AV բլոկադա, ամիոդարոն",
+   "Սինուսային բրադիկարդիա, ադենոզին 6 մգ"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Ամեն QRS-ից առաջ կա P, PR-ը նորմալ է, հաճախականությունը ~42/րոպե (R-երի միջև ~7 մեծ վանդակ)՝ սինուսային բրադիկարդիա։ Հիպոտենզիայով և ախտանշաններով բրադիկարդիայի առաջին դեղը ատրոպինն է՝ 1 մգ ն/ե (ERC 2021)։ Ադենոզինը տախիկարդիայի դեղ է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_003",
+  "category": "ԷԿԳ",
+  "question": "30-ամյա կինը ունի տենդ 39°C և ուժեղ ծարավ։ Սրտխփոց է զգում։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Սինուսային տախիկարդիա",
+   "Վերփորոքային տախիկարդիա (SVT)",
+   "Նախասրտերի թրթռում",
+   "Փորոքային տախիկարդիա"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Ամեն QRS-ից առաջ կա դրական P, QRS-ը նեղ է, հաճախականությունը ~125/րոպե՝ սինուսային տախիկարդիա։ SVT-ի դեպքում P-երը սովորաբար չեն երևում, հաճախականությունը 150–250 է։ Բուժում են պատճառը (տենդ, դեհիդրատացիա)։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_004",
+  "category": "ԷԿԳ",
+  "question": "72-ամյա տղամարդը 2 օր է զգում անկանոն սրտխփոց։ ԶՃ՝ 130/80։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Մոբից I AV բլոկադա",
+   "Նախասրտերի թրթռում 2:1",
+   "Նախասրտերի ֆիբրիլյացիա",
+   "Սինուսային ռիթմ էքստրասիստոլաներով"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "Ռիթմը անկանոն-անկանոն է, P ատամիկներ չկան (միայն մանր f ալիքներ), QRS-ը նեղ է՝ նախասրտերի ֆիբրիլյացիա։ Թրթռման դեպքում կլինեին կանոնավոր սղոցաձև ալիքներ։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_005",
+  "category": "ԷԿԳ",
+  "question": "55-ամյա տղամարդը հանկարծակի ընկել է փողոցում։ Անգիտակից է, շնչառություն և պուլս չկա։ Դեֆիբրիլյատորի մոնիտորի ժապավենը՝ ստորև։ Ո՞րն է ռիթմը և ճիշտ քայլը։",
+  "options": [
+   "Սինուսային տախիկարդիա, դիտարկում",
+   "Նախասրտերի ֆիբրիլյացիա, ամիոդարոն per os",
+   "Ասիստոլիա, ադրենալին առանց շոկի",
+   "Փորոքների ֆիբրիլյացիա, անհապաղ դեֆիբրիլյացիա"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Քաոսային, անկանոն ալիքներ առանց QRS-ի և պուլսի բացակայություն՝ փորոքների ֆիբրիլյացիա։ Սա շոկային ռիթմ է՝ CPR և անհապաղ դեֆիբրիլյացիա (ERC/AHA)։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_006",
+  "category": "ԷԿԳ",
+  "question": "60-ամյա տղամարդը 1 ժամ է զգում ռիթմիկ արագ սրտխփոց, ԶՃ՝ 125/80, գիտակցությունը պարզ է։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Փորոքային տախիկարդիա",
+   "Սինուսային տախիկարդիա",
+   "Վերփորոքային տախիկարդիա (SVT)",
+   "Նախասրտերի ֆիբրիլյացիա"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "Կանոնավոր, նեղ QRS տախիկարդիա ~180/րոպե, P-երը չեն երևում՝ վերփորոքային (ռեէնտրի) տախիկարդիա։ VT-ի դեպքում QRS-ը լայն կլիներ, ՆՖ-ի դեպքում՝ անկանոն։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_007",
+  "category": "ԷԿԳ",
+  "question": "Նույն հիվանդը՝ կայուն SVT-ով։ Վագուսային փորձը (մոդիֆիկացված Վալսալվա) արդյունք չտվեց։ Ո՞րն է հաջորդ քայլը։",
+  "options": [
+   "Դիգոքսին per os և տուն",
+   "Անհապաղ դեֆիբրիլյացիա",
+   "Ադենոզին 6 մգ արագ ն/ե բոլյուս",
+   "Ատրոպին 1 մգ ն/ե"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "Կայուն նեղ QRS կանոնավոր տախիկարդիայի դեպքում վագուսային փորձերից հետո ընտրության դեղն է ադենոզինը՝ 6 մգ արագ բոլյուս (հետո 12 մգ, անհրաժեշտության դեպքում)։ Անկայուն հիվանդին՝ սինխրոնիզացված կարդիովերսիա։ Դեֆիբրիլյացիան (ոչ սինխրոնիզացված) անպուլս ռիթմերի համար է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_008",
+  "category": "ԷԿԳ",
+  "question": "58-ամյա տղամարդը, ինֆարկտ տարած, գանգատվում է սրտխփոցից և գլխապտույտից։ ԶՃ՝ 110/70, պուլսը շոշափվում է։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Մոնոմորֆ փորոքային տախիկարդիա",
+   "Նախասրտերի թրթռում 2:1",
+   "Վերփորոքային տախիկարդիա",
+   "Սինուսային տախիկարդիա"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Կանոնավոր, լայն QRS (≥0,12 վ) տախիկարդիա ~170/րոպե, P-երը չեն երևում, QRS-ները միանման են՝ մոնոմորֆ VT։ Ինֆարկտ տարած հիվանդի լայն QRS տախիկարդիան պետք է համարել VT, մինչև հակառակն ապացուցվի։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_009",
+  "category": "ԷԿԳ",
+  "question": "Հիվանդը VT-ով, պուլսը կա, բայց ԶՃ՝ 70/40, քրտնած է, գիտակցությունը շփոթված։ Ո՞րն է ճիշտ քայլը։",
+  "options": [
+   "Ադենոզին 6 մգ",
+   "Սինխրոնիզացված կարդիովերսիա",
+   "Ատրոպին 1 մգ",
+   "Միայն դիտարկում"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Պուլսով, բայց անկայուն (շոկ, գիտակցության խանգարում) տախիկարդիայի դեպքում ցուցված է սինխրոնիզացված կարդիովերսիա (մինչև 3 փորձ), հետո ամիոդարոն։ Եթե պուլսը չլիներ՝ դեֆիբրիլյացիա CPR-ի ալգորիթմով։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_010",
+  "category": "ԷԿԳ",
+  "question": "Նույն արտահիվանդանոցային սրտի կանգով հիվանդը. VF, առաջին շոկը տրված է, CPR-ը շարունակվում է, ռիթմը չի փոխվել։ Ո՞րն է ճիշտ քայլը ռիթմի ստուգումից հետո։",
+  "options": [
+   "Սինխրոնիզացված կարդիովերսիա",
+   "Դադարեցնել CPR-ը, սպասել ռիթմի վերականգնման",
+   "Կրկին շոկ և անմիջապես CPR 2 րոպե",
+   "Ատրոպին 3 մգ ն/ե"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "Պահպանվող VF-ի դեպքում յուրաքանչյուր 2 րոպեն մեկ ռիթմի ստուգումից հետո տրվում է հաջորդ շոկը և անմիջապես վերսկսվում է CPR-ը։ 3-րդ շոկից հետո՝ ադրենալին 1 մգ և ամիոդարոն 300 մգ։ Ատրոպինը սրտի կանգի դեպքում այլևս չի օգտագործվում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_011",
+  "category": "ԷԿԳ",
+  "question": "70-ամյա կինը հիվանդանոցում գիտակցությունը կորցրեց, պուլս չկա։ Մոնիտորի ժապավենը (կապանները և ուժեղացումը ստուգված են)՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Լրիվ AV բլոկադա",
+   "Ասիստոլիա",
+   "Մանրալիք փորոքների ֆիբրիլյացիա",
+   "Սինուսային բրադիկարդիա"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Գրեթե ուղիղ գիծ առանց QRS-ի և P-ի, պուլս չկա՝ ասիստոլիա։ Միշտ պետք է ստուգել կապանները և ուժեղացումը, որ մանրալիք VF-ը բաց չթողնվի։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_012",
+  "category": "ԷԿԳ",
+  "question": "Ասիստոլիայով հիվանդ, CPR-ը սկսված է։ Ո՞րն է ճիշտ վարումը։",
+  "options": [
+   "Ադենոզին 6 մգ",
+   "Անհապաղ դեֆիբրիլյացիա 200 Ջ",
+   "CPR և ադրենալին 1 մգ որքան հնարավոր է շուտ, առանց շոկի",
+   "Սինխրոնիզացված կարդիովերսիա"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "Ասիստոլիան շոկային ռիթմ չէ. դեֆիբրիլյացիան չի օգնում։ Կատարվում է բարձրորակ CPR, ադրենալին 1 մգ որքան հնարավոր է շուտ, ապա յուրաքանչյուր 3–5 րոպեն մեկ, և փնտրվում են շրջելի պատճառները (4H և 4T)։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_013",
+  "category": "ԷԿԳ",
+  "question": "45-ամյա կինը ընդունում է մեթադոն և կլարիթրոմիցին, K⁺՝ 2,9 մմոլ/լ։ Հանկարծակի ուշագնացություն։ Մոնիտորի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Torsades de pointes (պոլիմորֆ VT)",
+   "Սինուսային տախիկարդիա",
+   "Մոնոմորֆ VT",
+   "Նախասրտերի ֆիբրիլյացիա"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Լայն QRS-ով արագ տախիկարդիա, որի ամպլիտուդը և ուղղությունը պարբերաբար փոխվում են՝ կարծես «պտտվում» են գծի շուրջ՝ torsades de pointes։ Ռիսկի գործոններն են QT երկարացնող դեղերը (մեթադոն, մակրոլիդներ) և հիպոկալեմիան։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_014",
+  "category": "ԷԿԳ",
+  "question": "Նույն հիվանդը՝ torsades de pointes-ով, պուլսը պահպանված է։ Ո՞րն է առաջին ընտրության դեղը։",
+  "options": [
+   "Սոտալոլ",
+   "Ադենոզին 6 մգ",
+   "Ամիոդարոն 300 մգ",
+   "Մագնեզիումի սուլֆատ 2 գ ն/ե"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Torsades-ի առաջին դեղը մագնեզիումի սուլֆատն է՝ 2 գ ն/ե։ Պետք է դադարեցնել QT երկարացնող դեղերը և շտկել կալիումը։ Ամիոդարոնը և սոտալոլը երկարացնում են QT-ն և կարող են վատացնել վիճակը։ Պուլսի բացակայության դեպքում՝ դեֆիբրիլյացիա։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_015",
+  "category": "ԷԿԳ",
+  "question": "40-ամյա տղամարդը նախասրտային թրթռումով։ Գանգատվում է սրտխփոցից։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Փորոքային տախիկարդիա",
+   "Սինուսային տախիկարդիա",
+   "Նախասրտերի ֆիբրիլյացիա",
+   "Նախասրտերի թրթռում 2:1 անցկացմամբ"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Կանոնավոր սղոցաձև F ալիքներ ~300/րոպե, որոնցից ամեն երկրորդն է անցնում փորոքներ՝ փորոքային հաճախականությունը ~150/րոպե։ Կանոնավոր նեղ QRS տախիկարդիան ուղիղ 150 հաճախականությամբ միշտ պետք է մտածել թրթռման մասին։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_016",
+  "category": "ԷԿԳ",
+  "question": "Նախասրտերի թրթռում 2:1։ Մոտավորապես որքա՞ն է նախասրտերի հաճախականությունը։",
+  "options": [
+   "~300/րոպե",
+   "~75/րոպե",
+   "~150/րոպե",
+   "~600/րոպե"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Թրթռման դեպքում նախասրտերը կծկվում են ~300/րոպե (ռեէնտրի աջ նախասրտում)։ 2:1 անցկացման դեպքում փորոքները՝ ~150/րոպե, 4:1-ի դեպքում՝ ~75/րոպե։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_017",
+  "category": "ԷԿԳ",
+  "question": "65-ամյա տղամարդը՝ նախասրտերի ֆիբրիլյացիայով, հիպերտենզիայով և 2-րդ տիպի շաքարային դիաբետով, մեխանիկական փական և միտրալ ստենոզ չունի։ Ինսուլտի կանխարգելման համար ի՞նչ է նախընտրելի։",
+  "options": [
+   "Ուղիղ ազդող բերանային հակակոագուլյանտ (DOAC)",
+   "Միայն ասպիրին",
+   "Հակակոագուլյացիա պետք չէ",
+   "Կլոպիդոգրել + ասպիրին"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Ինսուլտի ռիսկը բարձր է (տարիք 65–74, հիպերտենզիա, դիաբետ՝ CHA₂DS₂-VA ≥2)։ ESC 2024-ի համաձայն՝ ոչ փականային ՆՖ-ի դեպքում նախընտրելի են DOAC-ները (ապիքսաբան, ռիվարոքսաբան, էդոքսաբան, դաբիգատրան) վարֆարինից։ Ասպիրինը ինսուլտից արդյունավետ չի պաշտպանում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_018",
+  "category": "ԷԿԳ",
+  "question": "52-ամյա տղամարդը գանգատներ չունի, ընդունում է բետա-բլոկատոր։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Մոբից I AV բլոկադա",
+   "Լրիվ AV բլոկադա",
+   "Մոբից II AV բլոկադա",
+   "I աստիճանի AV բլոկադա"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "PR-ը կայուն երկար է (~0,32 վ, >5 փոքր վանդակ), բայց ամեն P-ից հետո կա QRS՝ I աստիճանի AV բլոկադա։ Սովորաբար ախտանշաններ չի տալիս, բայց պետք է վերանայել AV հանգույցը դանդաղեցնող դեղերը։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_019",
+  "category": "ԷԿԳ",
+  "question": "I աստիճանի AV բլոկադա։ Ո՞րն է I աստիճանի AV բլոկադայի ախտորոշիչ չափանիշը։",
+  "options": [
+   "P-երն ու QRS-ները անկախ են",
+   "Որոշ P-երից հետո QRS չկա",
+   "PR >0,20 վ, բոլոր P-երն անցկացվում են",
+   "PR <0,12 վ"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "I աստիճանի AV բլոկադայի դեպքում PR-ը >0,20 վ է և կայուն, բոլոր P-երն անցկացվում են։ QRS-ների բացթողումը II աստիճան է, անկախ P և QRS՝ III աստիճան։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_020",
+  "category": "ԷԿԳ",
+  "question": "78-ամյա կինը գանգատվում է թեթև թուլությունից։ ԶՃ՝ 130/75։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "I աստիճանի AV բլոկադա",
+   "II աստիճանի AV բլոկադա, Մոբից I (Վենկեբախ)",
+   "II աստիճանի AV բլոկադա, Մոբից II",
+   "Նախասրտային էքստրասիստոլաներ"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "PR-ը աստիճանաբար երկարում է, մինչև մեկ P-ից հետո QRS չի լինում, հետո ցիկլը կրկնվում է՝ Վենկեբախի պարբերականություն (Մոբից I)։ Սովորաբար AV հանգույցի մակարդակում է, ավելի բարորակ, քան Մոբից II-ը։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_021",
+  "category": "ԷԿԳ",
+  "question": "Մոբից I (Վենկեբախ) AV բլոկադա ասիմպտոմատիկ երիտասարդ մարզիկի մոտ, գիշերը։ Ո՞րն է ճիշտ վարումը։",
+  "options": [
+   "Անհապաղ մշտական կարդիոստիմուլյատոր",
+   "Ադենոզին",
+   "Սովորաբար բուժում պետք չէ, դիտարկում",
+   "Ամիոդարոն"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "Ասիմպտոմատիկ Մոբից I-ը, հատկապես մարզիկների մոտ և քնի ժամանակ (վագուսային տոնուս), սովորաբար բուժում չի պահանջում։ Կարդիոստիմուլյացիան ցուցված է ախտանշանների կամ ինֆրահանգուցային բլոկադայի դեպքում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_022",
+  "category": "ԷԿԳ",
+  "question": "74-ամյա տղամարդը կրկնվող գլխապտույտ ունի։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "II աստիճանի AV բլոկադա, Մոբից II",
+   "II աստիճանի AV բլոկադա, Մոբից I",
+   "Սինուսային արիթմիա",
+   "Լրիվ AV բլոկադա"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "PR-ը բոլոր անցկացված զարկերում կայուն է, բայց հանկարծակի P-ից հետո QRS չկա՝ առանց նախորդ PR-ի երկարացման։ Սա Մոբից II է՝ սովորաբար Հիսի-Պուրկինյեի համակարգի մակարդակում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_023",
+  "category": "ԷԿԳ",
+  "question": "Մոբից II AV բլոկադա՝ գլխապտույտով։ Ո՞րն է վերջնական բուժումը։",
+  "options": [
+   "Մշտական կարդիոստիմուլյատորի տեղադրում",
+   "Միայն դիտարկում",
+   "Դիգոքսին",
+   "Բետա-բլոկատոր"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Մոբից II-ը կարող է հանկարծակի անցնել լրիվ բլոկադայի և ասիստոլիայի։ ESC 2021-ի համաձայն՝ ցուցված է մշտական կարդիոստիմուլյատոր (նույնիսկ ասիմպտոմատիկ դեպքում)։ Բետա-բլոկատորը և դիգոքսինը վատացնում են անցկացումը։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_024",
+  "category": "ԷԿԳ",
+  "question": "80-ամյա կինը ուշագնացություն է ունեցել։ Պուլսը 38/րոպե։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Լրիվ (III աստիճանի) AV բլոկադա",
+   "Մոբից I AV բլոկադա",
+   "Նախասրտերի ֆիբրիլյացիա դանդաղ պատասխանով",
+   "Սինուսային բրադիկարդիա"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "P-երը կանոնավոր են (~85/րոպե), QRS-ները նույնպես կանոնավոր են, բայց շատ ավելի դանդաղ (~38/րոպե) և լայն, և նրանք իրար հետ կապ չունեն (PR-ը անընդհատ փոխվում է)՝ AV դիսոցիացիա, լրիվ AV բլոկադա։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_025",
+  "category": "ԷԿԳ",
+  "question": "Լրիվ AV բլոկադա, ուշագնացություն, ԶՃ՝ 80/50։ Ատրոպինը չօգնեց։ Ո՞րն է հաջորդ քայլը։",
+  "options": [
+   "Բետա-բլոկատոր ն/ե",
+   "Արտաքին (տրանսկուտան) կարդիոստիմուլյացիա կամ ադրենալինի ինֆուզիա",
+   "Ադենոզին 6 մգ",
+   "Դեֆիբրիլյացիա"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Ատրոպինին չպատասխանող անկայուն բրադիկարդիայի դեպքում ցուցված է տրանսկուտան կարդիոստիմուլյացիա կամ ադրենալինի (կամ իզոպրենալինի) ինֆուզիա, հետո տրանսվենոզ և մշտական կարդիոստիմուլյատոր։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_026",
+  "category": "ԷԿԳ",
+  "question": "35-ամյա կինը երբեմն զգում է «սրտի կանգեր»։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Փորոքային տախիկարդիա",
+   "Սինուսային ռիթմ փորոքային էքստրասիստոլայով",
+   "Մոբից II AV բլոկադա",
+   "Նախասրտերի ֆիբրիլյացիա"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Սինուսային ռիթմի ֆոնին կա վաղ, լայն, տարօրինակ ձևի QRS առանց նախորդող P-ի, հակառակ ուղղված T-ով և լրիվ կոմպենսատոր դադարով՝ փորոքային էքստրասիստոլա։ Առողջ սրտով մարդու մոտ միայնակները սովորաբար վտանգավոր չեն։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_027",
+  "category": "ԷԿԳ",
+  "question": "Փորոքային էքստրասիստոլա։ Ո՞րն է փորոքային էքստրասիստոլայի բնորոշ նշանը։",
+  "options": [
+   "Սղոցաձև ալիքներ",
+   "Նեղ QRS դրական P-ով",
+   "PR-ի աստիճանական երկարացում",
+   "Վաղ լայն QRS առանց նախորդող P-ի"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Փորոքային էքստրասիստոլան սկսվում է փորոքում, ուստի QRS-ը լայն է (>0,12 վ) և տարօրինակ, առանց նախորդող P-ի, սովորաբար հակառակ ուղղված T-ով և կոմպենսատոր դադարով։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_028",
+  "category": "ԷԿԳ",
+  "question": "62-ամյա տղամարդը՝ քրոնիկ երիկամային հիվանդությամբ, ընդունում է սպիրոնոլակտոն։ Թուլություն ունի։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Սուր առաջային ինֆարկտ",
+   "Հիպերկալեմիա (բարձր սրածայր T)",
+   "Հիպոկալեմիա",
+   "Նորմալ ԷԿԳ"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Բարձր, նեղ հիմքով, սրածայր («վրանաձև») T ատամիկներ, P-ի հարթեցում և QRS-ի թեթև լայնացում՝ հիպերկալեմիայի նշաններ։ Ռիսկի գործոններն են ՔԵՀ-ն և կալիում խնայող միզամուղները։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_029",
+  "category": "ԷԿԳ",
+  "question": "Հիպերկալեմիա (K⁺ 7,1 մմոլ/լ) ԷԿԳ փոփոխություններով։ Ո՞րն է առաջին քայլը։",
+  "options": [
+   "Կալցիումի գլյուկոնատ 10% ն/ե",
+   "Ֆուրոսեմիդ per os",
+   "Դիգոքսին ն/ե",
+   "Կալիում կապող ռեզին միայն"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "ԷԿԳ փոփոխություններով հիպերկալեմիայի դեպքում առաջին քայլը միոկարդի կայունացումն է կալցիումով (րոպեների ընթացքում), ապա կալիումը բջիջ են տեղափոխում (ինսուլին + գլյուկոզ, սալբուտամոլ) և հեռացնում են օրգանիզմից։ Կալցիումը կալիումը չի իջեցնում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_030",
+  "category": "ԷԿԳ",
+  "question": "50-ամյա կինը 5 օր փսխում է, թուլություն ունի։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Հիպոկալեմիա (հարթ T, U ատամիկ)",
+   "Հիպերկալեմիա",
+   "Հիպերկալցեմիա",
+   "Պերիկարդիտ"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Հարթեցված T ատամիկներ և դրանցից հետո հստակ U ատամիկ՝ հիպոկալեմիայի բնորոշ նշաններ։ Երկարատև փսխումը կալիումի կորստի հաճախ պատճառ է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_031",
+  "category": "ԷԿԳ",
+  "question": "48-ամյա կինը ընդունում է հալոպերիդոլ և էրիթրոմիցին, ուշագնացություն է ունեցել։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Կարճ PR միջակայք",
+   "Երկարացած QT միջակայք",
+   "I աստիճանի AV բլոկադա",
+   "Նորմալ ԷԿԳ"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "QT-ն (QRS-ի սկզբից մինչև T-ի վերջ) ~0,58 վ է, ինչը նույնիսկ այս հաճախականության դեպքում (~65) շատ երկար է (QTc >500 մվ)։ Հալոպերիդոլը և մակրոլիդները երկարացնում են QT-ն։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_032",
+  "category": "ԷԿԳ",
+  "question": "Երկար QT միջակայք։ Երկար QT-ն ո՞ր առիթմիայի ռիսկն է բարձրացնում։",
+  "options": [
+   "Torsades de pointes",
+   "Սինուսային բրադիկարդիա",
+   "Նախասրտերի թրթռում",
+   "Վենկեբախ AV բլոկադա"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "QTc-ի երկարացումը (հատկապես >500 մվ) torsades de pointes-ի հիմնական ռիսկի գործոնն է, որը կարող է անցնել VF-ի։ Պետք է դադարեցնել QT երկարացնող դեղերը և շտկել K⁺-ը և Mg²⁺-ը։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_033",
+  "category": "ԷԿԳ",
+  "question": "22-ամյա երիտասարդը կրկնվող արագ սրտխփոցի նոպաներ ունի։ Նոպաների միջև II կապանի ժապավենը՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Հիպերկալեմիա",
+   "Աջ ոտիկի բլոկադա",
+   "I աստիճանի AV բլոկադա",
+   "Վոլֆ-Պարկինսոն-Ուայթ (WPW) նախագրգռում"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Կարճ PR (<0,12 վ), QRS-ի սահուն, «թեք» սկիզբ (դելտա ալիք) և լայնացած QRS՝ նախագրգռում լրացուցիչ ուղիով (WPW)։ Տախիկարդիայի նոպաների հետ միասին սա WPW համախտանիշ է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_034",
+  "category": "ԷԿԳ",
+  "question": "WPW-ով հիվանդի մոտ զարգացել է անկանոն լայն QRS տախիկարդիա (նախասրտերի ֆիբրիլյացիա), ԶՃ՝ 120/80։ Ո՞ր դեղը ՉԻ կարելի տալ։",
+  "options": [
+   "Սինխրոնիզացված կարդիովերսիա (անհրաժեշտության դեպքում)",
+   "Պրոկաինամիդ",
+   "Վերապամիլ (AV հանգույցի արգելակիչ)",
+   "Իբուտիլիդ"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "WPW + ՆՖ-ի դեպքում AV հանգույցը արգելակող դեղերը (վերապամիլ, դիլթիազեմ, դիգոքսին, ադենոզին, բետա-բլոկատորներ) կարող են ուժեղացնել անցկացումը լրացուցիչ ուղիով և առաջացնել VF։ Կայուն հիվանդին՝ պրոկաինամիդ կամ իբուտիլիդ, անկայունին՝ կարդիովերսիա։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_035",
+  "category": "ԷԿԳ",
+  "question": "58-ամյա տղամարդը 1 ժամ է ունի սեղմող կրծքացավ, սառը քրտինք։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Պերիկարդիտ",
+   "Սուր առաջային STEMI",
+   "Սուր ստորին STEMI (II, III, aVF)",
+   "Ձախ ոտիկի բլոկադա"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "ST-ի բարձրացում II, III և aVF կապաններում՝ I և aVL-ում հակադարձ ST իջեցմամբ՝ սուր ստորին STEMI։ Պերիկարդիտի դեպքում ST բարձրացումը տարածուն կլիներ առանց հակադարձ փոփոխությունների։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_036",
+  "category": "ԷԿԳ",
+  "question": "Սուր ստորին STEMI (ST ↑ II, III, aVF)։ Ո՞ր զարկերակն է ամենահավանական խցանված։",
+  "options": [
+   "Ձախ գլխավոր բուն",
+   "Աջ պսակաձև զարկերակ (RCA)",
+   "Ձախ առաջային իջնող (LAD)",
+   "Առաջին անկյունագծային ճյուղ"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Ստորին պատը մոտ 80%-ում սնվում է աջ պսակաձև զարկերակից (մնացածում՝ պարուրողից)։ Ստորին ինֆարկտի դեպքում պետք է կատարել աջ կրծքային կապաններ (V4R)՝ ԱՓ ինֆարկտը բացառելու համար (այդ դեպքում նիտրատներից զգուշանալ)։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_037",
+  "category": "ԷԿԳ",
+  "question": "63-ամյա տղամարդը 40 րոպե է ունի կրծքացավ։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Սուր առաջային STEMI (V1–V4)",
+   "Նորմալ ԷԿԳ",
+   "Աջ ոտիկի բլոկադա",
+   "Սուր ստորին STEMI"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "ST-ի բարձրացում V1–V4 կրծքային կապաններում՝ ստորին կապաններում թեթև հակադարձ իջեցմամբ՝ սուր առաջային STEMI, սովորաբար LAD-ի խցանում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_038",
+  "category": "ԷԿԳ",
+  "question": "Սուր առաջային STEMI, ախտանշանների սկզբից 1 ժամ, PCI կենտրոնը 30 րոպե հեռավորության վրա է։ Ո՞րն է նախընտրելի ռեպերֆուզիոն ռազմավարությունը։",
+  "options": [
+   "Միայն հեպարին և դիտարկում",
+   "Առաջնային PCI",
+   "Պլանային կորոնարոգրաֆիա 1 շաբաթից",
+   "Սպասել տրոպոնինի արդյունքին"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "ESC 2023-ի համաձայն՝ STEMI-ի դեպքում նախընտրելի է առաջնային PCI, եթե այն հնարավոր է ախտորոշումից ≤120 րոպեում։ Տրոպոնինին սպասելը չպետք է ուշացնի ռեպերֆուզիան։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_039",
+  "category": "ԷԿԳ",
+  "question": "57-ամյա կինը ունի կրծքացավ, որը տարածվում է ձախ թևին։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Ձախ ոտիկի բլոկադա",
+   "Սուր ստորին STEMI",
+   "Պերիկարդիտ",
+   "Սուր կողմնային STEMI (I, aVL, V5–V6)"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "ST բարձրացում I, aVL, V5 և V6 կապաններում՝ III և aVF-ում հակադարձ իջեցմամբ՝ կողմնային STEMI, սովորաբար պարուրող զարկերակի (LCx) կամ անկյունագծային ճյուղի խցանում։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_040",
+  "category": "ԷԿԳ",
+  "question": "Կողմնային STEMI (ST ↑ I, aVL, V5–V6)։ Ո՞ր զարկերակն է սովորաբար ախտահարված։",
+  "options": [
+   "Աջ պսակաձև (RCA)",
+   "Կոնուսային ճյուղ",
+   "Հետին իջնող զարկերակ",
+   "Պարուրող զարկերակ (LCx)"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Կողմնային պատը սնվում է հիմնականում պարուրող զարկերակից և LAD-ի անկյունագծային ճյուղերից։ Ստորին պատը՝ RCA-ից, առաջայինը՝ LAD-ից։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_041",
+  "category": "ԷԿԳ",
+  "question": "70-ամյա տղամարդը՝ քրոնիկ սրտային անբավարարությամբ։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "WPW",
+   "Սուր առաջային STEMI",
+   "Ձախ ոտիկի լրիվ բլոկադա",
+   "Աջ ոտիկի լրիվ բլոկադա"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "QRS ≥0,12 վ, V1–V3-ում խորը լայն S (QS), I, aVL, V5–V6-ում լայն ճեղքված R առանց Q-ի, ST-T-ն ուղղված է QRS-ին հակառակ՝ ձախ ոտիկի լրիվ բլոկադա։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_042",
+  "category": "ԷԿԳ",
+  "question": "Ձախ ոտիկի լրիվ բլոկադա։ Ո՞ր նշանն է բնորոշ LBBB-ին։",
+  "options": [
+   "Լայն ճեղքված R I, aVL, V5–V6-ում",
+   "rSR' V1-ում",
+   "Սղոցաձև ալիքներ",
+   "Կարճ PR և դելտա ալիք"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "LBBB-ի դեպքում ձախ փորոքը ակտիվանում է ուշ և աջից ձախ, ուստի ձախ կապաններում (I, aVL, V5–V6) QRS-ը լայն, ճեղքված R է, իսկ V1-ում՝ խորը S։ rSR' V1-ում բնորոշ է RBBB-ին։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_043",
+  "category": "ԷԿԳ",
+  "question": "45-ամյա տղամարդը գանգատներ չունի, ԷԿԳ-ն արվել է բուժզննման ժամանակ։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "ՁՓ հիպերտրոֆիա",
+   "Սուր ստորին STEMI",
+   "Աջ ոտիկի լրիվ բլոկադա",
+   "Ձախ ոտիկի լրիվ բլոկադա"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "QRS ≥0,12 վ, V1-ում rSR' («M» ձև), I և V6-ում լայն S՝ աջ ոտիկի լրիվ բլոկադա։ Առողջ մարդկանց մոտ մեկուսացված RBBB-ն հաճախ նշանակություն չունի։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_044",
+  "category": "ԷԿԳ",
+  "question": "Աջ ոտիկի բլոկադա։ Ո՞ր կապանում է լավագույնս երևում rSR' ձևը։",
+  "options": [
+   "V6",
+   "V1",
+   "aVL",
+   "I"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "RBBB-ի դեպքում աջ փորոքը ակտիվանում է ուշ, ինչը V1-ում (աջ կրծքային) տալիս է երկրորդ R'՝ rSR'։ Ձախ կապաններում (I, V6) դա երևում է որպես լայն S։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_045",
+  "category": "ԷԿԳ",
+  "question": "29-ամյա առողջ կինը բուժզննման ժամանակ։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Ձախ ոտիկի բլոկադա",
+   "Նորմալ ԷԿԳ, սինուսային ռիթմ",
+   "Առանցքի ձախ շեղում",
+   "Սուր ստորին STEMI"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Սինուսային ռիթմ ~72/րոպե, PR, QRS և QT նորմալ են, առանցքը նորմալ է (I և aVF դրական), R-ը կրծքային կապաններում աստիճանաբար աճում է V1-ից V5, ST-T փոփոխություններ չկան՝ նորմալ ԷԿԳ։ aVR-ում բացասական P, QRS և T նորմա է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_046",
+  "category": "ԷԿԳ",
+  "question": "Նորմալ 12 կապանի ԷԿԳ։ Ո՞ր կապանում է նորմայում բացասական P, QRS և T։",
+  "options": [
+   "I",
+   "II",
+   "aVR",
+   "V5"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "aVR կապանը սիրտը «նայում» է վերևից-աջից, իսկ նորմալ էլեկտրական ակտիվությունը ուղղված է ներքև-ձախ, ուստի aVR-ում P-ն, QRS-ը և T-ն բացասական են։ Դրական P aVR-ում կարող է նշանակել կապանների սխալ տեղադրում կամ ոչ սինուսային ռիթմ։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_047",
+  "category": "ԷԿԳ",
+  "question": "55-ամյա տղամարդը՝ հիպերտենզիայով։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է էլեկտրական առանցքը։",
+  "options": [
+   "Աջ շեղում",
+   "Ծայրահեղ աջ շեղում",
+   "Ձախ շեղում",
+   "Նորմալ"
+  ],
+  "correctOptionIndex": 2,
+  "explanation": "I կապանում QRS-ը դրական է, aVF-ում և II-ում՝ բացասական, ուստի առանցքը −30°-ից ավելի ձախ է՝ ձախ շեղում։ Հաճախ պատճառ է ձախ առաջային ճյուղիկի բլոկադան։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_048",
+  "category": "ԷԿԳ",
+  "question": "33-ամյա կինը 2 օր է շնչահեղձություն ունի, թռիչքից հետո։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է էլեկտրական առանցքը։",
+  "options": [
+   "Նորմալ",
+   "Աջ շեղում",
+   "Ձախ շեղում",
+   "Որոշել հնարավոր չէ"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "I կապանում QRS-ը բացասական է, aVF-ում՝ դրական՝ առանցքի աջ շեղում։ Սուր շնչահեղձության և թռիչքի ֆոնին այն կարող է լինել աջ փորոքի ծանրաբեռնվածության (թոքային էմբոլիա) նշան, բայց ախտորոշումը պետք է հաստատել այլ մեթոդներով։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_049",
+  "category": "ԷԿԳ",
+  "question": "60-ամյա տղամարդը տարիներ շարունակ վատ վերահսկվող հիպերտենզիա ունի։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Ձախ ոտիկի բլոկադա",
+   "Ձախ փորոքի հիպերտրոֆիա",
+   "Սուր առաջային STEMI",
+   "Աջ փորոքի հիպերտրոֆիա"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "V1–V2-ում շատ խորը S և V5–V6-ում շատ բարձր R (S V1 + R V5 >35 մմ՝ Սոկոլով-Լայոնի չափանիշ), V5–V6-ում ST իջեցում և T-ի ասիմետրիկ ինվերսիա («strain»)՝ ձախ փորոքի հիպերտրոֆիա։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_050",
+  "category": "ԷԿԳ",
+  "question": "Ձախ փորոքի հիպերտրոֆիա։ Ո՞րն է Սոկոլով-Լայոնի չափանիշը։",
+  "options": [
+   "QRS ≥0,12 վ",
+   "PR <0,12 վ",
+   "R(V1) >7 մմ",
+   "S(V1) + R(V5 կամ V6) ≥35 մմ"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Սոկոլով-Լայոնի չափանիշ՝ S V1-ում + R V5-ում կամ V6-ում ≥35 մմ։ Այն ունի բարձր սպեցիֆիկություն, բայց ցածր զգայունություն, ուստի հիպերտրոֆիան հաստատում են էխոկարդիոգրաֆիայով։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_051",
+  "category": "ԷԿԳ",
+  "question": "27-ամյա տղամարդը 1 շաբաթ առաջ ՍՌՎԻ է տարել։ Ունի սուր կրծքացավ, որը ուժեղանում է պառկած դիրքում և թուլանում առաջ թեքվելիս։ 12 կապանի ԷԿԳ-ն՝ ստորև։ Ո՞րն է ԷԿԳ-ի եզրակացությունը։",
+  "options": [
+   "Հիպերկալեմիա",
+   "Ձախ ոտիկի բլոկադա",
+   "Սուր ստորին STEMI",
+   "Սուր պերիկարդիտ"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "Տարածուն, գոգավոր ST բարձրացում գրեթե բոլոր կապաններում՝ առանց հակադարձ փոփոխությունների (բացի aVR-ից), PR-ի իջեցում և aVR-ում PR բարձրացում՝ սուր պերիկարդիտ։ Կլինիկան (դիրքից կախված ցավ, վիրուսային ինֆեկցիա) նույնպես բնորոշ է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_052",
+  "category": "ԷԿԳ",
+  "question": "Սուր պերիկարդիտ։ Ո՞րն է սուր իդիոպաթիկ պերիկարդիտի առաջին գծի բուժումը։",
+  "options": [
+   "Թրոմբոլիզ",
+   "Անհապաղ PCI",
+   "Միայն բետա-բլոկատոր",
+   "ՈՍՀԴ (իբուպրոֆեն կամ ասպիրին) + կոլխիցին"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "ESC-ի համաձայն՝ սուր պերիկարդիտի առաջին գծի բուժումը ասպիրինն է կամ ՈՍՀԴ-ն՝ կոլխիցինի հետ (կոլխիցինը նվազեցնում է կրկնությունների ռիսկը)։ Թրոմբոլիզը հակացուցված է։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_053",
+  "category": "ԷԿԳ",
+  "question": "II կապանի ժապավեն, ռիթմը կանոնավոր է։ Որքա՞ն է սրտի հաճախականությունը։",
+  "options": [
+   "~100/րոպե",
+   "~75/րոպե",
+   "~60/րոպե",
+   "~150/րոպե"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "R-երի միջև 3 մեծ վանդակ է (15 փոքր վանդակ)՝ 300 ÷ 3 = 100 կամ 1500 ÷ 15 = 100/րոպե։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_054",
+  "category": "ԷԿԳ",
+  "question": "II կապանի ժապավեն, ռիթմը կանոնավոր է։ Որքա՞ն է սրտի հաճախականությունը։",
+  "options": [
+   "~40/րոպե",
+   "~60/րոպե",
+   "~100/րոպե",
+   "~75/րոպե"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "R-երի միջև 5 մեծ վանդակ է (25 փոքր վանդակ)՝ 300 ÷ 5 = 60 կամ 1500 ÷ 25 = 60/րոպե։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_055",
+  "category": "ԷԿԳ",
+  "question": "II կապանի ժապավեն, ռիթմը կանոնավոր է։ Որքա՞ն է սրտի հաճախականությունը։",
+  "options": [
+   "~200/րոպե",
+   "~150/րոպե",
+   "~100/րոպե",
+   "~75/րոպե"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "R-երի միջև 2 մեծ վանդակ է (10 փոքր վանդակ)՝ 300 ÷ 2 = 150 կամ 1500 ÷ 10 = 150/րոպե։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_056",
+  "category": "ԷԿԳ",
+  "question": "Նախասրտերի ֆիբրիլյացիա։ Ժապավենը 6 վայրկյան է (30 մեծ վանդակ)։ Ինչպե՞ս ճիշտ հաշվել հաճախականությունը։",
+  "options": [
+   "1500 ÷ ամենակարճ RR-ը",
+   "Հաշվել QRS-ները 6 վայրկյանում և բազմապատկել 10-ով",
+   "Հաշվել P ատամիկները",
+   "300 ÷ մեծ վանդակները ցանկացած երկու R-ի միջև"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "Անկանոն ռիթմի դեպքում RR-ը տարբեր է, ուստի 300/1500 կանոնները սխալ արդյունք են տալիս։ Հաշվում են QRS-ները 6 վայրկյանում (30 մեծ վանդակ) և բազմապատկում 10-ով։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_057",
+  "category": "ԷԿԳ",
+  "question": "42-ամյա կինը հանկարծակի զգացել է սրտխփոց։ ԶՃ՝ 120/80, կայուն է։ II կապանի ժապավենը՝ ստորև։ Ո՞րն է ռիթմը և հաճախականության վերահսկման դեղը (հիվանդը սրտային անբավարարություն չունի)։",
+  "options": [
+   "ՆՖ արագ պատասխանով, բետա-բլոկատոր կամ ոչ դիհիդրոպիրիդինային կալցիումի հակառակորդ",
+   "Սինուսային տախիկարդիա, ադենոզին",
+   "VT, դեֆիբրիլյացիա",
+   "Լրիվ AV բլոկադա, ատրոպին"
+  ],
+  "correctOptionIndex": 0,
+  "explanation": "Անկանոն ռիթմ առանց P-ի և արագ փորոքային պատասխանով՝ ՆՖ։ ESC 2024-ի համաձայն՝ կայուն հիվանդի մոտ հաճախականության վերահսկման առաջին գծի դեղերն են բետա-բլոկատորները կամ դիլթիազեմ/վերապամիլը (եթե ձախ փորոքի ֆունկցիան պահպանված է), ինչպես նաև գնահատում են հակակոագուլյացիայի անհրաժեշտությունը։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_058",
+  "category": "ԷԿԳ",
+  "question": "Ժապավենը վերցված է 54-ամյա հիվանդից։ II կապան։ Որքա՞ն է PR միջակայքը։",
+  "options": [
+   "~0,08 վ",
+   "~0,16 վ (4 փոքր վանդակ)",
+   "~0,28 վ",
+   "~0,40 վ"
+  ],
+  "correctOptionIndex": 1,
+  "explanation": "PR-ը չափում են P-ի սկզբից մինչև QRS-ի սկիզբ. այստեղ այն ~4 փոքր վանդակ է՝ 4 × 0,04 = 0,16 վ, նորմայի սահմաններում (0,12–0,20 վ)։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ },
+ {
+  "id": "ecg_059",
+  "category": "ԷԿԳ",
+  "question": "Ռիթմը կանոնավոր է, նեղ QRS, ~150/րոպե։ Վագուսային փորձից հետո հաճախականությունը ժամանակավորապես նվազեց, և բացահայտվեցին սղոցաձև ալիքներ։ Ո՞րն է ախտորոշումը (ժապավենը վագուսային փորձի ժամանակ)։",
+  "options": [
+   "Լրիվ AV բլոկադա",
+   "Նախասրտերի ֆիբրիլյացիա",
+   "Սինուսային ռիթմ",
+   "Նախասրտերի թրթռում (4:1 անցկացում)"
+  ],
+  "correctOptionIndex": 3,
+  "explanation": "AV անցկացման ժամանակավոր դանդաղեցումը (վագուսային փորձ, ադենոզին) բացահայտում է հիմքում ընկած նախասրտային ռիթմը։ Կանոնավոր սղոցաձև F ալիքներ ~300/րոպե՝ նախասրտերի թրթռում, այժմ 4:1 անցկացմամբ (~75/րոպե)։",
+  "source": "ERC/AHA Resuscitation Guidelines 2020–2021; ESC Guidelines (STEMI 2023, AF 2024, Bradycardia/Pacing 2021, SVT 2019); Dubin, Rapid Interpretation of EKG's"
+ }
+]
