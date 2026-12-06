@@ -8,6 +8,7 @@ from ..schemas import AnswerIn, AnswerOut
 from ..security import get_current_user
 from ..services import leaderboard as lb
 from ..services import entitlements as plus_svc
+from ..services import referral as ref_svc
 from ..services.scoring import TooFast, UnknownCase, submit_answer
 
 router = APIRouter(prefix="/api/score", tags=["score"])
@@ -34,6 +35,19 @@ def answer(
         raise HTTPException(404, "Unknown case_id")
     except TooFast:
         raise HTTPException(429, "too_fast")
+    try:
+        rw = ref_svc.maybe_reward(db, user)
+        if rw:
+            from .bot import tg_call
+            d = ref_svc.BONUS_DAYS
+            for uid, txt in ((rw["referrer"], f"🎉 Ընկերդ միացավ և սկսեց սովորել։ Դու ստացար +{d} օր Plus։"),
+                             (rw["invited"], f"🎁 Շնորհակալություն, որ միացար հրավերով։ Ստացար +{d} օր Plus։")):
+                try:
+                    tg_call("sendMessage", {"chat_id": uid, "text": txt})
+                except Exception:
+                    pass
+    except Exception:
+        db.rollback()
     return AnswerOut(
         correct=res.correct,
         already_solved=res.already_solved,

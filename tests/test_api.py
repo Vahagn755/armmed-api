@@ -245,3 +245,40 @@ def test_admin_commands_owner_only(client, sent, monkeypatch):
         msgs = [p for m, p in sent if m == "sendMessage" and p.get("chat_id") == 777001]
         assert msgs and msgs[0].get("parse_mode") == "HTML", c
     assert "tg://user?id=777002" in msgs[0]["text"] or c == "/admin"
+
+
+def _solve_n(client, key, free_cases, h, n, start=0):
+    for cid in free_cases[start:start + n]:
+        import app.services.scoring as sc
+        sc.MAX_PER_MINUTE = 1000
+        answer(client, h, cid, key[cid])
+
+
+def test_referral_rules(client, key, free_cases, sent):
+    A, B, C, D = init_headers(7001, "A"), init_headers(7002, "B"), init_headers(7003, "C"), init_headers(7004, "D")
+    for h in (A, B, C, D):
+        client.get("/api/plus/me", headers=h)             # ստեղծում է օգտատերերին
+    assert client.post("/api/referral/claim", json={"ref": "ref_7002"}, headers=B).json()["result"] == "self"
+    assert client.post("/api/referral/claim", json={"ref": "ref_7001"}, headers=B).json()["result"] == "ok"
+    assert client.post("/api/referral/claim", json={"ref": "ref_7001"}, headers=B).json()["result"] == "exists"
+    assert client.post("/api/referral/claim", json={"ref": "ref_7001"}, headers=C).json()["result"] == "ok"
+    # 10 պատասխանից առաջ պարգև չկա
+    _solve_n(client, key, free_cases, B, 9)
+    assert client.get("/api/plus/me", headers=A).json()["is_plus"] is False
+    _solve_n(client, key, free_cases, B, 1, start=9)
+    assert client.get("/api/plus/me", headers=A).json()["is_plus"] is True
+    assert client.get("/api/plus/me", headers=B).json()["is_plus"] is True
+    assert client.get("/api/referral/me", headers=A).json()["referrer_done"] is True
+    # A-ն արդեն օգտագործել է իր հրավերը. C-ն (նույն հրավիրողով) պարգև չի ստանում
+    _solve_n(client, key, free_cases, C, 10)
+    assert client.get("/api/plus/me", headers=C).json()["is_plus"] is False
+    assert client.get("/api/referral/me", headers=C).json()["invited_by_status"] == "void"
+
+
+def test_referral_not_for_existing_plus_or_old_users(client, key, free_cases, monkeypatch):
+    E, F = init_headers(7011, "E"), init_headers(7012, "F")
+    client.get("/api/plus/me", headers=E)
+    _solve_n(client, key, free_cases, F, 1)                # F-ը արդեն խաղացել է՝ «նոր» չէ
+    assert client.post("/api/referral/claim", json={"ref": "ref_7011"}, headers=F).json()["result"] == "not_new"
+    assert client.post("/api/referral/claim", json={"ref": "ref_999999"}, headers=init_headers(7013)).json()["result"] == "no_referrer"
+    assert client.post("/api/referral/claim", json={"ref": "abc"}, headers=E).json()["result"] == "bad"

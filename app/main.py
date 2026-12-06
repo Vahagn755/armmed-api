@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .cases import load_answer_key
 from .config import get_settings
 from .database import Base, engine
-from .routers import avatar, bot, channel, duels, leaderboard, league, plus, progress, remind, score, webauth
+from .routers import avatar, bot, channel, duels, leaderboard, league, plus, progress, referral, remind, score, webauth
 
 
 def _tick_once() -> None:
@@ -68,6 +68,7 @@ def create_app() -> FastAPI:
     app.include_router(leaderboard.router)
     app.include_router(score.router)
     app.include_router(plus.router)
+    app.include_router(referral.router)
     app.include_router(duels.router)
     app.include_router(league.router)
     app.include_router(progress.router)

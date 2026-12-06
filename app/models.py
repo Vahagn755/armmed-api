@@ -186,3 +186,17 @@ class ChannelPost(Base):
     case_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
 
     __table_args__ = (UniqueConstraint("slot_date", "slot_hour", name="uq_channel_slot"),)
+
+
+class Referral(Base):
+    """Ընկերոջ հրավեր. 1 հրավիրող՝ առավելագույնը 1 պարգևատրվող հրավեր, 1 հրավիրված՝ առավելագույնը 1 անգամ։
+    status՝ pending (սպասում է 10 պատասխանի) / rewarded / void (կանոնները չբավարարեցին)։"""
+
+    __tablename__ = "referrals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    referrer_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)   # Telegram ID
+    invited_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(12), nullable=False, default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    rewarded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

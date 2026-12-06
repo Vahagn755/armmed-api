@@ -128,7 +128,9 @@ def _admin_reply(cmd: str, arg: str) -> str:
             act7 = db.scalar(select(func.count(User.id)).where(User.last_active_date >= today - timedelta(days=7))) or 0
             played = db.scalar(select(func.count(User.id)).where(User.total_score > 0)) or 0
             new7 = db.scalar(select(func.count(User.id)).where(User.created_at >= datetime.now(timezone.utc) - timedelta(days=7))) or 0
-            return (f"📊 Ընդհանուր\nՄասնակիցներ՝ {tot}\nԽաղացել են (միավոր >0)՝ {played}\n"
+            from ..models import Referral
+            refs = db.scalar(select(func.count(Referral.id)).where(Referral.status == "rewarded")) or 0
+            return (f"📊 Ընդհանուր\nՀրավերով պարգևատրված՝ {refs}\nՄասնակիցներ՝ {tot}\nԽաղացել են (միավոր >0)՝ {played}\n"
                     f"Ակտիվ վերջին 24 ժ՝ {act1}\nԱկտիվ վերջին 7 օր՝ {act7}\nՆոր՝ վերջին 7 օր՝ {new7}")
         q = select(User)
         page = 1
