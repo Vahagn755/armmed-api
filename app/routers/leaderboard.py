@@ -36,7 +36,7 @@ def top_players(
     players = [
         PlayerRow(
             rank=i,
-            name=u.first_name or "Անանուն",
+            name=u.first_name or u.username or "Անանուն",
             username=u.username,
             total_score=u.total_score,
             cases_solved=u.cases_solved,

@@ -13,7 +13,7 @@ def total_players(db: Session) -> int:
 
 
 def get_top(db: Session, limit: int = 50) -> list[User]:
-    return list(db.scalars(select(User).where(User.is_hidden.is_(False)).order_by(*_ORDER).limit(limit)))
+    return list(db.scalars(select(User).where(User.is_hidden.is_(False), User.total_score > 0).order_by(*_ORDER).limit(limit)))
 
 
 def get_rank(db: Session, user: User) -> int:

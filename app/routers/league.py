@@ -44,15 +44,15 @@ def _top(db: Session, user: User, period: str) -> dict:
     pts = func.sum(SolvedCase.points).label("pts")
     cnt = func.count(SolvedCase.id).label("cnt")
     rows = db.execute(
-        select(User.id, User.first_name, pts, cnt)
+        select(User.id, User.first_name, User.username, pts, cnt)
         .join(User, User.id == SolvedCase.user_id)
         .where(SolvedCase.solved_at >= start, User.is_hidden.is_(False))
-        .group_by(User.id, User.first_name)
+        .group_by(User.id, User.first_name, User.username)
         .order_by(pts.desc(), User.id.asc())
         .limit(50)
     ).all()
     players = [
-        {"rank": i, "name": r.first_name or "Անանուն", "points": int(r.pts), "cases": int(r.cnt), "is_me": r.id == user.id}
+        {"rank": i, "name": r.first_name or r.username or "Անանուն", "points": int(r.pts), "cases": int(r.cnt), "is_me": r.id == user.id}
         for i, r in enumerate(rows, start=1)
     ]
     mine = db.scalar(select(func.coalesce(func.sum(SolvedCase.points), 0)).where(
