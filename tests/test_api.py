@@ -230,3 +230,18 @@ def test_avatar_by_telegram_id(client, monkeypatch):
     assert client.get(url).content == b"img"
     assert client.get("/api/avatar/t424242-0000000000000000.jpg").status_code == 404
     assert avatar.avatar_url_tg(None) is None
+
+
+def test_admin_commands_owner_only(client, sent, monkeypatch):
+    from app.routers import bot as botmod
+    monkeypatch.setattr(botmod, "_OWNER_ID", 777001)
+    client.get("/api/avatar/me", headers=init_headers(777002))  # creates a user
+    sent.clear()
+    webhook(client, {"update_id": 9101, "message": {"message_id": 1, "chat": {"id": 777002, "type": "private"}, "from": {"id": 777002}, "text": "/users"}})
+    assert not [p for m, p in sent if m == "sendMessage" and "Վերջին" in p.get("text", "")]
+    for i, c in enumerate(["/users", "/top", "/stats", "/find 777002", "/admin"]):
+        sent.clear()
+        webhook(client, {"update_id": 9110 + i, "message": {"message_id": 1, "chat": {"id": 777001, "type": "private"}, "from": {"id": 777001}, "text": c}})
+        msgs = [p for m, p in sent if m == "sendMessage" and p.get("chat_id") == 777001]
+        assert msgs and msgs[0].get("parse_mode") == "HTML", c
+    assert "tg://user?id=777002" in msgs[0]["text"] or c == "/admin"

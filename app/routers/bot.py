@@ -98,6 +98,74 @@ def notify_owner(text: str) -> None:
     threading.Thread(target=run, daemon=True).start()
 
 
+def _esc(t: str) -> str:
+    return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+ADMIN_CMDS = ("/users", "/top", "/find", "/stats", "/admin")
+ADMIN_HELP = ("👑 Ադմին հրամաններ (միայն քեզ համար)\n"
+              "/users — վերջին ակտիվ մասնակիցները (/users 2 — հաջորդ էջը)\n"
+              "/top — ամենաշատ միավորներով\n"
+              "/find անուն կամ @username կամ ID — որոնում\n"
+              "/stats — ընդհանուր թվեր\n\n"
+              "Անվան վրա սեղմելով բացվում է մասնակցի Telegram պրոֆիլը (եթե նրա գաղտնիության կարգավորումները թույլ են տալիս)։")
+
+
+def _admin_reply(cmd: str, arg: str) -> str:
+    from datetime import date, datetime, timedelta, timezone
+    from sqlalchemy import func, or_, select
+    from ..database import SessionLocal
+    from ..models import User
+    from ..services.entitlements import user_has_plus
+    db = SessionLocal()
+    try:
+        if cmd == "/admin":
+            return ADMIN_HELP
+        if cmd == "/stats":
+            today = date.today()
+            tot = db.scalar(select(func.count(User.id))) or 0
+            act1 = db.scalar(select(func.count(User.id)).where(User.last_active_date >= today - timedelta(days=1))) or 0
+            act7 = db.scalar(select(func.count(User.id)).where(User.last_active_date >= today - timedelta(days=7))) or 0
+            played = db.scalar(select(func.count(User.id)).where(User.total_score > 0)) or 0
+            new7 = db.scalar(select(func.count(User.id)).where(User.created_at >= datetime.now(timezone.utc) - timedelta(days=7))) or 0
+            return (f"📊 Ընդհանուր\nՄասնակիցներ՝ {tot}\nԽաղացել են (միավոր >0)՝ {played}\n"
+                    f"Ակտիվ վերջին 24 ժ՝ {act1}\nԱկտիվ վերջին 7 օր՝ {act7}\nՆոր՝ վերջին 7 օր՝ {new7}")
+        q = select(User)
+        page = 1
+        if cmd == "/users":
+            page = int(arg) if arg.isdigit() and int(arg) > 0 else 1
+            q = q.order_by(User.updated_at.desc())
+            title = f"🕘 Վերջին ակտիվները (էջ {page})"
+        elif cmd == "/top":
+            q = q.order_by(User.total_score.desc())
+            title = "🏆 Ամենաշատ միավորներով"
+        else:
+            a = arg.lstrip("@").strip()
+            if not a:
+                return "Գրիր՝ /find անուն, @username կամ ID"
+            conds = [User.first_name.ilike(f"%{a}%"), User.username.ilike(f"%{a}%")]
+            if a.isdigit():
+                conds.append(User.telegram_id == int(a))
+            q = q.where(or_(*conds)).order_by(User.total_score.desc())
+            title = f"🔎 «{_esc(a)}»"
+        users = list(db.scalars(q.offset((page - 1) * 25).limit(25)))
+        if not users:
+            return title + "\nՈչինչ չգտնվեց։"
+        lines = [title]
+        for i, u in enumerate(users, (page - 1) * 25 + 1):
+            name = _esc(u.first_name or u.username or "Անանուն")
+            un = f" @{_esc(u.username)}" if u.username else ""
+            plus = " ⭐Plus" if user_has_plus(db, u.telegram_id) else ""
+            last = u.last_active_date.strftime("%d.%m") if u.last_active_date else "—"
+            lines.append(f'{i}. <a href="tg://user?id={u.telegram_id}">{name}</a>{un}{plus}\n'
+                         f"   ID <code>{u.telegram_id}</code> · {u.total_score}⭐ · {u.cases_solved} քեյս · վերջին՝ {last}")
+        if cmd == "/users" and len(users) == 25:
+            lines.append(f"\nՀաջորդ էջ՝ /users {page + 1}")
+        return "\n".join(lines)
+    finally:
+        db.close()
+
+
 def _who(u: dict) -> str:
     name = (u.get("first_name") or "") + (" " + u["last_name"] if u.get("last_name") else "")
     return (name.strip() or "Օգտատեր") + (f" (@{u['username']})" if u.get("username") else "") + f" · id {u.get('id')}"
@@ -314,6 +382,15 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
     text = (msg.get("text") or "").strip()
     chat = (msg.get("chat") or {}).get("id")
     cmd = text.split("@")[0].split()[0] if text.startswith("/") else ""
+    if chat and msg.get("chat", {}).get("type") == "private" and cmd in ADMIN_CMDS:
+        uid0 = (msg.get("from") or {}).get("id")
+        if uid0 and _owner_id() == int(uid0):
+            try:
+                _call("sendMessage", {"chat_id": chat, "text": _admin_reply(cmd, text.split(maxsplit=1)[1].strip() if len(text.split(maxsplit=1)) > 1 else "")[:4000],
+                                      "parse_mode": "HTML", "disable_web_page_preview": True})
+            except Exception as e:
+                log.warning("admin reply failed: %s", e)
+            return {"ok": True}
     if chat and msg.get("chat", {}).get("type") == "private" and cmd in ("/paysupport", "/terms", "/help", "/myid"):
         try:
             _call("sendMessage", {"chat_id": chat, "text": PAYSUPPORT if cmd == "/paysupport" else TERMS if cmd == "/terms" else HELP if cmd == "/help" else "Քո Telegram ID-ն՝ " + str((msg.get("from") or {}).get("id"))})
