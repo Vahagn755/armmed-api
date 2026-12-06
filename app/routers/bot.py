@@ -62,6 +62,47 @@ def tg_call(method: str, payload: dict) -> dict:
 _call = tg_call
 
 
+_OWNER_ID: int | None = None
+
+
+def _owner_id() -> int | None:
+    """Տիրոջ Telegram ID. ADMIN_ID env-ից, կամ ալիքի ստեղծողից (բոտը ալիքում ադմին է)։"""
+    global _OWNER_ID
+    if _OWNER_ID:
+        return _OWNER_ID
+    env = os.getenv("ADMIN_ID", "").strip()
+    if env.lstrip("-").isdigit():
+        _OWNER_ID = int(env)
+        return _OWNER_ID
+    try:
+        from .channel import CHANNEL
+        r = _call("getChatAdministrators", {"chat_id": CHANNEL})
+        for a in r.get("result", []):
+            if a.get("status") == "creator":
+                _OWNER_ID = int(a["user"]["id"])
+                return _OWNER_ID
+    except Exception as e:
+        log.warning("owner lookup failed: %s", e)
+    return None
+
+
+def notify_owner(text: str) -> None:
+    def run():
+        oid = _owner_id()
+        if not oid:
+            return
+        try:
+            _call("sendMessage", {"chat_id": oid, "text": text})
+        except Exception as e:
+            log.warning("owner notify failed: %s", e)
+    threading.Thread(target=run, daemon=True).start()
+
+
+def _who(u: dict) -> str:
+    name = (u.get("first_name") or "") + (" " + u["last_name"] if u.get("last_name") else "")
+    return (name.strip() or "Օգտատեր") + (f" (@{u['username']})" if u.get("username") else "") + f" · id {u.get('id')}"
+
+
 def register_webhook() -> None:
     def run():
         try:
@@ -191,6 +232,7 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
     msg = update.get("message") or {}
     rp = msg.get("refunded_payment")
     if rp:  # Stars-ի վերադարձ. հանում ենք հասանելիությունը
+        notify_owner(f"↩️ Վերադարձ՝ {int(rp.get('total_amount', 0))} ⭐\n{_who(msg.get('from') or {})}")
         from ..database import SessionLocal
         from ..services.entitlements import revoke_charge
         db = SessionLocal()
@@ -202,6 +244,11 @@ async def webhook(request: Request, x_telegram_bot_api_secret_token: str = Heade
     sp = msg.get("successful_payment")
     if sp and sp.get("currency") == "XTR":
         payer = (msg.get("from") or {}).get("id")
+        ipl0 = str(sp.get("invoice_payload", ""))
+        what = ("Լիցենզիա · " + ipl0.split(":")[2]) if ipl0.startswith("lic:") else ("🎁 Նվեր Plus" if ipl0.startswith("gift:") else "⭐ Plus")
+        if sp.get("is_recurring") and not sp.get("is_first_recurring"):
+            what += " (ավտոերկարացում)"
+        notify_owner(f"💰 Նոր գնում՝ {int(sp.get('total_amount', 0))} ⭐\n{what}\n{_who(msg.get('from') or {})}")
         lspec = _parse_lic_payload(str(sp.get("invoice_payload", "")), payer)
         if lspec:
             from ..database import SessionLocal

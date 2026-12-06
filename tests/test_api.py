@@ -185,3 +185,22 @@ def test_channel_outside_slot(client, monkeypatch):
 
     monkeypatch.setattr(channel, "datetime", FakeDT)
     assert client.post("/api/cron/channel").json()["skipped"] == "no_slot"
+
+
+def test_owner_notified_on_purchase(client, sent, monkeypatch):
+    from app.routers import bot as botmod
+
+    class SyncThread:
+        def __init__(self, target, daemon=None):
+            self.t = target
+
+        def start(self):
+            self.t()
+
+    monkeypatch.setattr(botmod.threading, "Thread", SyncThread)
+    monkeypatch.setattr(botmod, "_OWNER_ID", 555)
+    webhook(client, {"update_id": 9001, "message": {"message_id": 1, "chat": {"id": 1077}, "from": {"id": 1077, "first_name": "Արամ"},
+                     "successful_payment": {"currency": "XTR", "total_amount": 250, "invoice_payload": "lic:1077:cardio",
+                                            "telegram_payment_charge_id": "own-1"}}})
+    msgs = [p for m, p in sent if m == "sendMessage" and p.get("chat_id") == 555]
+    assert msgs and "250" in msgs[0]["text"] and "Արամ" in msgs[0]["text"]
