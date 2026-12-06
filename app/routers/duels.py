@@ -17,6 +17,7 @@ from ..models import Duel, User
 from ..security import get_current_user
 from ..services import entitlements as plus_svc
 
+from .avatar import avatar_url_tg
 router = APIRouter(prefix="/api/duels", tags=["duels"])
 
 N_CASES = 5
@@ -74,9 +75,9 @@ def _view(d: Duel, tid: int) -> dict:
         "case_ids": d.case_ids.split(","),
         "role": role,
         "status": "waiting" if d.opp_id is None else ("done" if both else "playing"),
-        "creator": {"name": d.creator_name, "done": d.c_time is not None,
+        "creator": {"name": d.creator_name, "avatar": avatar_url_tg(d.creator_id), "done": d.c_time is not None,
                     "score": d.c_score if both else None, "time": d.c_time if both else None},
-        "opponent": {"name": d.opp_name, "done": d.o_time is not None,
+        "opponent": {"name": d.opp_name, "avatar": avatar_url_tg(d.opp_id), "done": d.o_time is not None,
                      "score": d.o_score if both else None, "time": d.o_time if both else None},
         "my_done": mine_done,
         # «ես հաղթեցի» / «ես պարտվեցի» / «ոչ-ոքի»

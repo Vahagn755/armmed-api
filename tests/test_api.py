@@ -220,3 +220,13 @@ def test_avatar_signed_url(client, monkeypatch):
     monkeypatch.setattr(avatar, "_fetch", lambda tid: None)
     avatar._cache.clear()
     assert client.get(url).status_code == 404
+
+
+def test_avatar_by_telegram_id(client, monkeypatch):
+    from app.routers import avatar
+    url = avatar.avatar_url_tg(424242)
+    monkeypatch.setattr(avatar, "_fetch", lambda tid: b"img" if tid == 424242 else None)
+    avatar._cache.clear()
+    assert client.get(url).content == b"img"
+    assert client.get("/api/avatar/t424242-0000000000000000.jpg").status_code == 404
+    assert avatar.avatar_url_tg(None) is None

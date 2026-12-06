@@ -32,6 +32,18 @@ def avatar_url(uid: int) -> str:
     return f"/api/avatar/{uid}-{_sig(uid)}.jpg"
 
 
+def avatar_url_tg(telegram_id: int | None) -> str | None:
+    """Նույնը՝ Telegram ID-ով (օր.՝ դուելի մասնակիցների համար)։"""
+    if not telegram_id:
+        return None
+    k = f"t{telegram_id}"
+    return f"/api/avatar/{k}-{_sig_s(k)}.jpg"
+
+
+def _sig_s(k: str) -> str:
+    return hmac.new(("av:" + get_settings().bot_token).encode(), k.encode(), hashlib.sha256).hexdigest()[:16]
+
+
 def _fetch(telegram_id: int) -> bytes | None:
     from .bot import tg_call
     r = tg_call("getUserProfilePhotos", {"user_id": telegram_id, "limit": 1})
@@ -73,6 +85,14 @@ def my_avatar(user: User = Depends(get_current_user)):
 @router.get("/api/avatar/{token}.jpg")
 def avatar(token: str, db: Session = Depends(get_db)):
     uid_s, _, sig = token.partition("-")
+    if uid_s.startswith("t") and uid_s[1:].isdigit():
+        if not hmac.compare_digest(sig, _sig_s(uid_s)):
+            raise HTTPException(404)
+        tid = int(uid_s[1:])
+        data = get_photo(-tid, tid)  # բացասական բանալի՝ cache-ում չխառնվի ներքին id-ների հետ
+        if not data:
+            return Response(status_code=404, headers={"Cache-Control": "public, max-age=21600"})
+        return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
     if not uid_s.isdigit() or not hmac.compare_digest(sig, _sig(int(uid_s))):
         raise HTTPException(404)
     user = db.get(User, int(uid_s))
