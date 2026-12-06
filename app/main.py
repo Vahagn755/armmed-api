@@ -1,3 +1,5 @@
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -7,6 +9,26 @@ from .cases import load_answer_key
 from .config import get_settings
 from .database import Base, engine
 from .routers import avatar, bot, channel, duels, leaderboard, league, plus, progress, remind, score, webauth
+
+
+def _tick_once() -> None:
+    """Ալիքի օրական քվիզ և հիշեցումներ. սերվերն ինքն է ստուգում, երբ արթուն է (GitHub cron-ը անվստահելի է)։"""
+    from .database import SessionLocal
+    for fn in (channel.cron_channel, remind.cron_remind):
+        db = SessionLocal()
+        try:
+            fn(db=db)
+        except Exception as e:
+            logging.getLogger("ticker").warning("%s failed: %s", fn.__name__, e)
+        finally:
+            db.close()
+
+
+async def _ticker() -> None:
+    await asyncio.sleep(60)
+    while True:
+        await asyncio.to_thread(_tick_once)
+        await asyncio.sleep(300)
 
 
 @asynccontextmanager
@@ -28,7 +50,10 @@ async def lifespan(app: FastAPI):
                 pass
     app.state.answer_key = load_answer_key(settings.cases_dir)
     bot.register_webhook()
+    task = asyncio.create_task(_ticker()) if engine.dialect.name == "postgresql" else None
     yield
+    if task:
+        task.cancel()
 
 
 def create_app() -> FastAPI:
