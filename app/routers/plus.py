@@ -103,7 +103,8 @@ _lic_cache: dict[str, dict] = {}
 @router.get("/lic/me")
 def lic_me(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return {"owned": plus_svc.lic_owned(db, user.telegram_id), "price_stars": plus_svc.LIC_PRICE_STARS,
-            "free": plus_svc.LIC_FREE, "plus_unlocks": True}
+            "free": plus_svc.LIC_FREE, "plus_unlocks": False,
+            "all": plus_svc.lic_all_access(db, user.telegram_id)}
 
 
 @router.post("/lic/invoice")
@@ -130,10 +131,10 @@ def lic_invoice(body: dict = Body(default={}), db: Session = Depends(get_db), us
 
 @router.get("/lic/answers/{spec}")
 def lic_answers(spec: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    """Ճիշտ պատասխանները տրվում են միայն սերվերից և միայն իրավասու օգտատիրոջը (գնած կամ Plus)։"""
+    """Ճիշտ պատասխանները տրվում են միայն սերվերից և միայն իրավասու օգտատիրոջը (գնած կամ հին Plus-ով)։"""
     if spec not in plus_svc.LIC_SPECS:
         raise HTTPException(404, "unknown spec")
-    if not (plus_svc.user_has_plus(db, user.telegram_id) or spec in plus_svc.lic_owned(db, user.telegram_id)):
+    if not (plus_svc.lic_all_access(db, user.telegram_id) or spec in plus_svc.lic_owned(db, user.telegram_id)):
         raise HTTPException(403, "lic_required")
     if spec not in _lic_cache:
         _lic_cache[spec] = load_lic_answers(get_settings().cases_dir, spec)

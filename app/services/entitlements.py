@@ -62,14 +62,32 @@ def lic_owned(db: Session, telegram_id: int) -> list[str]:
     return list(db.scalars(select(LicPurchase.spec).where(LicPurchase.telegram_id == telegram_id)))
 
 
+# Plus-ը այլևս չի բացում լիցենզիայի ուղղությունները։ Բացառություն՝ մինչև այս ամսաթիվը Plus գնածները
+# (նրանց հասանելիությունը պահպանվում է մինչև վճարած ժամկետի ավարտը)։
+LIC_SPLIT_AT = datetime(2026, 12, 6, 20, 0, tzinfo=timezone.utc)  # 07.12.2026 00:00 Երևան
+
+
+def lic_all_access(db: Session, telegram_id: int) -> bool:
+    """Տերը կամ մինչև բաժանումը Plus գնած և դեռ ակտիվ օգտատերը ստանում է լիցենզիայի բոլոր ուղղությունները։"""
+    if str(telegram_id) in owner_ids():
+        return True
+    now = now_utc()
+    rows = db.execute(select(Purchase.expires_at, Purchase.created_at).where(
+        Purchase.telegram_id == telegram_id, ~Purchase.charge_id.like("ref-%"), Purchase.stars > 0)).all()
+    for exp, created in rows:
+        if _utc(created) and _utc(created) < LIC_SPLIT_AT and (exp is None or _utc(exp) > now):
+            return True
+    return False
+
+
 def has_case_access(db: Session, telegram_id: int, case_id: str) -> bool:
-    """Անվճար քեյս, կամ Plus, կամ այդ ուղղության առանձին գնում։"""
+    """Անվճար քեյս, կամ Plus (ոչ լիցենզիա), կամ լիցենզիայի ուղղության առանձին գնում։"""
     if not is_plus_case(case_id):
         return True
-    if user_has_plus(db, telegram_id):
-        return True
     sp = lic_spec(case_id)
-    return bool(sp and sp in lic_owned(db, telegram_id))
+    if sp:
+        return sp in lic_owned(db, telegram_id) or lic_all_access(db, telegram_id)
+    return user_has_plus(db, telegram_id)
 
 
 def record_lic_purchase(db: Session, telegram_id: int, spec: str, charge_id: str, stars: int) -> bool:

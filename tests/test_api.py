@@ -318,3 +318,29 @@ def test_weekly_post(client, key, free_cases, sent, monkeypatch):
     assert r["posted"] == 1, r
     assert any(m == "sendMessage" and "Շաբաթվա լավագույնները" in p["text"] for m, p in sent)
     assert client.post("/api/cron/weekly").json()["skipped"] == "already"
+
+
+def test_plus_does_not_unlock_licence(client, key, monkeypatch):
+    from app.services import entitlements as ent
+    from datetime import datetime, timedelta, timezone
+    from app.database import SessionLocal
+    from app.models import Purchase
+    lic = [k for k in key if ent.lic_spec(k) and ent.is_plus_case(k)]
+    cid = lic[0]
+    P, OLD = init_headers(7301, "P"), init_headers(7302, "OLD")
+    client.get("/api/plus/me", headers=P); client.get("/api/plus/me", headers=OLD)
+    db = SessionLocal()
+    try:
+        now = datetime.now(timezone.utc)
+        db.add(Purchase(telegram_id=7301, charge_id="new-1", stars=99, plan="1m", expires_at=now + timedelta(days=30), created_at=ent.LIC_SPLIT_AT + timedelta(days=1)))
+        db.add(Purchase(telegram_id=7302, charge_id="old-1", stars=99, plan="1m", expires_at=now + timedelta(days=5),
+                        created_at=ent.LIC_SPLIT_AT - timedelta(days=3)))
+        db.commit()
+    finally:
+        db.close()
+    assert client.get("/api/plus/me", headers=P).json()["is_plus"] is True
+    assert answer(client, P, cid, key[cid]).status_code == 403            # նոր Plus՝ լիցենզիա չկա
+    assert client.get("/api/plus/lic/me", headers=P).json()["all"] is False
+    assert client.get(f"/api/plus/lic/answers/{ent.lic_spec(cid)}", headers=P).status_code == 403
+    assert client.get("/api/plus/lic/me", headers=OLD).json()["all"] is True  # հին գնորդը՝ մինչև ժամկետի ավարտը
+    assert answer(client, OLD, cid, key[cid]).status_code == 200
