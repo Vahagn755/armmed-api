@@ -200,3 +200,17 @@ class Referral(Base):
     status: Mapped[str] = mapped_column(String(12), nullable=False, default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     rewarded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Report(Base):
+    """Օգտատիրոջ նշումը՝ «այս քեյսի պատասխանը/հարցը սխալ է կամ կասկածելի է»։ Մեկ մարդ՝ մեկ քեյսի համար մեկ նշում։"""
+
+    __tablename__ = "reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    case_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    note: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    __table_args__ = (UniqueConstraint("telegram_id", "case_id", name="uq_report_user_case"),)

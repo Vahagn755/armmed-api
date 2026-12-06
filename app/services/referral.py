@@ -12,7 +12,7 @@ from .entitlements import now_utc, plus_status
 log = logging.getLogger("referral")
 
 BONUS_DAYS = 3
-NEED_ANSWERS = 10          # հրավիրվածը պետք է պատասխանի այսքան հարցի, որ պարգևը տրվի
+NEED_ANSWERS = 5           # հրավիրվածը պետք է պատասխանի այսքան հարցի, որ պարգևը տրվի
 NEW_USER_HOURS = 48        # «նոր» է համարվում միայն վերջին 48 ժամում ստեղծված հաշիվը
 
 

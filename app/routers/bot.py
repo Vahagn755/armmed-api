@@ -102,12 +102,13 @@ def _esc(t: str) -> str:
     return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-ADMIN_CMDS = ("/users", "/top", "/find", "/stats", "/admin")
+ADMIN_CMDS = ("/users", "/top", "/find", "/stats", "/admin", "/reports")
 ADMIN_HELP = ("👑 Ադմին հրամաններ (միայն քեզ համար)\n"
               "/users — վերջին ակտիվ մասնակիցները (/users 2 — հաջորդ էջը)\n"
               "/top — ամենաշատ միավորներով\n"
               "/find անուն կամ @username կամ ID — որոնում\n"
-              "/stats — ընդհանուր թվեր\n\n"
+              "/stats — ընդհանուր թվեր\n"
+              "/reports — ամենաշատ «սխալ է» նշված քեյսերը\n\n"
               "Անվան վրա սեղմելով բացվում է մասնակցի Telegram պրոֆիլը (եթե նրա գաղտնիության կարգավորումները թույլ են տալիս)։")
 
 
@@ -121,6 +122,15 @@ def _admin_reply(cmd: str, arg: str) -> str:
     try:
         if cmd == "/admin":
             return ADMIN_HELP
+        if cmd == "/reports":
+            from ..models import Report
+            from .report import case_text
+            rows = db.execute(select(Report.case_id, func.count(Report.id)).group_by(Report.case_id)
+                              .order_by(func.count(Report.id).desc()).limit(15)).all()
+            if not rows:
+                return "Դեռ ոչ մի նշում չկա։"
+            return "⚠️ Ամենաշատ նշված քեյսերը\n" + "\n".join(
+                f"{n}× <code>{_esc(c)}</code> — {_esc(case_text(c)[:90])}" for c, n in rows)
         if cmd == "/stats":
             today = date.today()
             tot = db.scalar(select(func.count(User.id))) or 0

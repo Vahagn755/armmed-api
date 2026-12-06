@@ -262,10 +262,10 @@ def test_referral_rules(client, key, free_cases, sent):
     assert client.post("/api/referral/claim", json={"ref": "ref_7001"}, headers=B).json()["result"] == "ok"
     assert client.post("/api/referral/claim", json={"ref": "ref_7001"}, headers=B).json()["result"] == "exists"
     assert client.post("/api/referral/claim", json={"ref": "ref_7001"}, headers=C).json()["result"] == "ok"
-    # 10 պատասխանից առաջ պարգև չկա
-    _solve_n(client, key, free_cases, B, 9)
+    # 5 պատասխանից առաջ պարգև չկա
+    _solve_n(client, key, free_cases, B, 4)
     assert client.get("/api/plus/me", headers=A).json()["is_plus"] is False
-    _solve_n(client, key, free_cases, B, 1, start=9)
+    _solve_n(client, key, free_cases, B, 1, start=4)
     assert client.get("/api/plus/me", headers=A).json()["is_plus"] is True
     assert client.get("/api/plus/me", headers=B).json()["is_plus"] is True
     assert client.get("/api/referral/me", headers=A).json()["referrer_done"] is True
@@ -282,3 +282,39 @@ def test_referral_not_for_existing_plus_or_old_users(client, key, free_cases, mo
     assert client.post("/api/referral/claim", json={"ref": "ref_7011"}, headers=F).json()["result"] == "not_new"
     assert client.post("/api/referral/claim", json={"ref": "ref_999999"}, headers=init_headers(7013)).json()["result"] == "no_referrer"
     assert client.post("/api/referral/claim", json={"ref": "abc"}, headers=E).json()["result"] == "bad"
+
+
+def test_report_and_admin(client, key, free_cases, sent, monkeypatch):
+    monkeypatch.setenv("OWNER_IDS", "7101")
+    U, O = init_headers(7102, "U"), init_headers(7101, "O")
+    cid = free_cases[0]
+    assert client.post("/api/report", json={"case_id": "nope"}, headers=U).status_code == 404
+    assert client.post("/api/report", json={"case_id": cid, "note": "սխալ է"}, headers=U).json()["ok"]
+    assert client.post("/api/report", json={"case_id": cid}, headers=U).json().get("dup")
+    assert client.get("/api/admin/me", headers=U).json()["owner"] is False
+    assert client.get("/api/admin/overview", headers=U).status_code == 403
+    ov = client.get("/api/admin/overview", headers=O).json()
+    assert ov["reports_total"] >= 1 and ov["reports"][0]["case_id"] == cid and ov["users"] >= 2
+
+
+def test_weekly_post(client, key, free_cases, sent, monkeypatch):
+    import app.routers.channel as ch
+    from zoneinfo import ZoneInfo
+    from datetime import datetime
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            real = datetime.now(tz) if False else __import__("datetime").datetime.now(tz)
+            d = real + __import__("datetime").timedelta(days=(6 - real.weekday()) % 7)
+            return d.replace(hour=20, minute=30)   # մոտակա կիրակի
+    monkeypatch.setattr(ch, "datetime", FakeDT)
+    import app.services.scoring as sc
+    sc.MAX_PER_MINUTE = 1000
+    for i, uid in enumerate((7201, 7202, 7203), 1):
+        h = init_headers(uid, f"W{i}")
+        for cid in free_cases[50:50 + 3 * i]:
+            answer(client, h, cid, key[cid])
+    r = client.post("/api/cron/weekly").json()
+    assert r["posted"] == 1, r
+    assert any(m == "sendMessage" and "Շաբաթվա լավագույնները" in p["text"] for m, p in sent)
+    assert client.post("/api/cron/weekly").json()["skipped"] == "already"

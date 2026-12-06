@@ -6,18 +6,18 @@ import json
 import logging
 import os
 import random
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..database import get_db
-from ..models import ChannelPost
+from ..models import ChannelPost, SolvedCase, User
 from ..services.entitlements import is_plus_case
 
 log = logging.getLogger("channel")
@@ -81,3 +81,51 @@ def cron_channel(db: Session = Depends(get_db)):
         db.commit()
         return {"posted": 0, "error": str(e)[:120]}
     return {"posted": 1, "case": c["id"]}
+
+
+
+WEEKLY_HOUR = int(os.getenv("WEEKLY_HOUR", "20"))   # կիրակի, Երևանի ժամանակով
+
+
+def weekly_text(rows: list) -> str:
+    medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"]
+    lines = ["🏆 Շաբաթվա լավագույնները", ""]
+    for i, (name, pts) in enumerate(rows):
+        lines.append(f"{medals[i]} {name} — {pts} միավոր")
+    lines += ["", "Դու էլ կարող ես հայտնվել այստեղ՝ սովորիր ամեն օր 👇"]
+    return "\n".join(lines)
+
+
+@router.post("/api/cron/weekly")
+def cron_weekly(db: Session = Depends(get_db)):
+    """Կիրակի երեկոյան՝ վերջին 7 օրվա լավագույն 5-ը (թաքնված օգտատերերը չեն ներառվում)։"""
+    from .bot import tg_call
+    now = datetime.now(ZoneInfo(get_settings().timezone))
+    if now.weekday() != 6 or not (WEEKLY_HOUR <= now.hour < WEEKLY_HOUR + CATCH_UP):
+        return {"posted": 0, "skipped": "no_slot"}
+    if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == WEEKLY_HOUR)):
+        return {"posted": 0, "skipped": "already"}
+    since = now.astimezone(timezone.utc) - timedelta(days=7)
+    pts = func.sum(SolvedCase.points)
+    top = db.execute(select(User.first_name, User.username, pts).join(SolvedCase, SolvedCase.user_id == User.id)
+                     .where(SolvedCase.solved_at >= since, User.is_hidden.is_(False))
+                     .group_by(User.id).order_by(pts.desc()).limit(5)).all()
+    rows = [((fn or un or "Անանուն"), int(p)) for fn, un, p in top if p and p > 0]
+    if len(rows) < 3:
+        return {"posted": 0, "skipped": "too_few"}
+    row = ChannelPost(slot_date=now.date(), slot_hour=WEEKLY_HOUR, case_id="weekly")
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return {"posted": 0, "skipped": "race"}
+    try:
+        tg_call("sendMessage", {"chat_id": CHANNEL, "text": weekly_text(rows),
+                                "reply_markup": {"inline_keyboard": [[{"text": "🩺 Բացել QuizMD", "url": APP_LINK}]]}})
+    except Exception as e:
+        log.warning("weekly post failed: %s", e)
+        db.delete(row)
+        db.commit()
+        return {"posted": 0, "error": str(e)[:120]}
+    return {"posted": 1, "top": len(rows)}
