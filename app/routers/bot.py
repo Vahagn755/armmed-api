@@ -98,6 +98,19 @@ def notify_owner(text: str) -> None:
     threading.Thread(target=run, daemon=True).start()
 
 
+def notify_owner_msg(payload: dict) -> None:
+    """Ինչպես notify_owner, բայց ամբողջական sendMessage payload-ով (HTML, կոճակներ)։"""
+    def run():
+        oid = _owner_id()
+        if not oid:
+            return
+        try:
+            _call("sendMessage", dict(payload, chat_id=oid))
+        except Exception as e:
+            log.warning("owner notify failed: %s", e)
+    threading.Thread(target=run, daemon=True).start()
+
+
 def _esc(t: str) -> str:
     return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
