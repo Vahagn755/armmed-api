@@ -173,3 +173,16 @@ class WebSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)  # պահվում է միայն sha256-ը
     telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ChannelPost(Base):
+    """Ալիքում օրական հրապարակված քվիզ-հարցումներ (կրկնություն չլինի, մեկ ժամի համար՝ մեկ գրառում)։"""
+
+    __tablename__ = "channel_posts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    slot_date: Mapped[date] = mapped_column(Date, nullable=False)
+    slot_hour: Mapped[int] = mapped_column(Integer, nullable=False)
+    case_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+
+    __table_args__ = (UniqueConstraint("slot_date", "slot_hour", name="uq_channel_slot"),)

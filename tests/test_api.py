@@ -155,3 +155,33 @@ def test_web_login_cannot_be_confirmed_twice_by_others(client):
     tok = client.get("/api/auth/web/poll", params={"code": code}).json()["token"]
     me = client.get("/api/plus/me", headers={"Authorization": "web " + tok})
     assert me.status_code == 200  # առաջին հաստատողի հաշիվն է, երկրորդը չի վերագրում
+
+
+def test_channel_daily_quiz_once_per_slot(client, sent, monkeypatch):
+    from app.routers import channel
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 7, 11, 5, tzinfo=tz)
+
+    monkeypatch.setattr(channel, "datetime", FakeDT)
+    sent.clear()
+    r = client.post("/api/cron/channel").json()
+    assert r["posted"] == 1
+    m, p = sent[-1]
+    assert m == "sendPoll" and p["type"] == "quiz" and p["chat_id"] == channel.CHANNEL
+    assert 0 <= p["correct_option_id"] < len(p["options"]) and len(p["question"]) <= 300 and len(p["explanation"]) <= 200
+    assert client.post("/api/cron/channel").json()["skipped"] == "already"
+
+
+def test_channel_outside_slot(client, monkeypatch):
+    from app.routers import channel
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 7, 6, 0, tzinfo=tz)
+
+    monkeypatch.setattr(channel, "datetime", FakeDT)
+    assert client.post("/api/cron/channel").json()["skipped"] == "no_slot"
