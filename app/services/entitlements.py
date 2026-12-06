@@ -35,7 +35,7 @@ def now_utc() -> datetime:
 
 
 LIC_FREE = int(os.getenv("LIC_FREE") or "50")            # լիցենզիայի ուղղության անվճար հարցերի քանակ
-LIC_PRICE_STARS = int(os.getenv("LIC_PRICE_STARS") or "250")  # ≈ $4.99
+LIC_PRICE_STARS = int(os.getenv("LIC_PRICE_STARS") or "123")  # ≈ $2.45
 LIC_SPECS = ("trauma", "family", "forensic", "ent", "pedsurg", "thoracic", "urology", "rehab", "pedrehab",
              "internal", "obgyn", "peds", "anes", "emerg", "oph",
              "hema", "rheum", "cardio", "pulm", "endo", "nephro", "gastro",
