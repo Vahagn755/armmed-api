@@ -290,7 +290,9 @@ def test_report_and_admin(client, key, free_cases, sent, monkeypatch):
     cid = free_cases[0]
     assert client.post("/api/report", json={"case_id": "nope"}, headers=U).status_code == 404
     assert client.post("/api/report", json={"case_id": cid, "note": "սխալ է"}, headers=U).json()["ok"]
-    assert client.post("/api/report", json={"case_id": cid}, headers=U).json().get("dup")
+    assert client.post("/api/report", json={"case_id": cid, "note": "նորից նշում"}, headers=U).json().get("dup")
+    assert client.post("/api/report", json={"case_id": free_cases[1]}, headers=U).status_code == 400   # առանց նկարագրության՝ չի ընդունվում
+    assert client.post("/api/report", json={"case_id": free_cases[1], "note": "ab"}, headers=U).status_code == 400
     assert client.get("/api/admin/me", headers=U).json()["owner"] is False
     assert client.get("/api/admin/overview", headers=U).status_code == 403
     ov = client.get("/api/admin/overview", headers=O).json()

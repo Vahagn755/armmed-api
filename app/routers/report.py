@@ -72,6 +72,8 @@ def report(request: Request, body: dict = Body(default={}), db: Session = Depend
     if cid not in request.app.state.answer_key:
         raise HTTPException(404, "unknown case")
     note = str(body.get("note") or "").strip()[:300]
+    if len(note) < 5:
+        raise HTTPException(400, "note_required")
     day_ago = now_utc() - timedelta(days=1)
     if (db.scalar(select(func.count(Report.id)).where(Report.telegram_id == user.telegram_id,
                                                       Report.created_at >= day_ago)) or 0) >= MAX_PER_DAY:
