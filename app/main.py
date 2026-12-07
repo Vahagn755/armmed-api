@@ -51,7 +51,7 @@ async def _ticker() -> None:
     await asyncio.sleep(60)
     while True:
         await asyncio.to_thread(_tick_once)
-        await asyncio.sleep(300)
+        await asyncio.sleep(60)
 
 
 @asynccontextmanager
