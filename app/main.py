@@ -11,6 +11,29 @@ from .database import Base, engine
 from .routers import admin, avatar, bot, report, channel, duels, leaderboard, league, plus, progress, referral, remind, score, webauth
 
 
+def _strip_lic_points() -> None:
+    """Մեկանգամյա և կրկնելի-անվտանգ. լիցենզիայի հարցերից արդեն հաշվված միավորները հանվում են (այսուհետ դրանք միավոր չեն տալիս)։"""
+    from sqlalchemy import select, update
+    from .database import SessionLocal
+    from .models import SolvedCase, User
+    from .services.entitlements import lic_spec
+    db = SessionLocal()
+    try:
+        per_user: dict[int, int] = {}
+        for sid, uid, cid, pts in db.execute(select(SolvedCase.id, SolvedCase.user_id, SolvedCase.case_id, SolvedCase.points)
+                                             .where(SolvedCase.points > 0)).all():
+            if lic_spec(cid):
+                per_user[uid] = per_user.get(uid, 0) + pts
+                db.execute(update(SolvedCase).where(SolvedCase.id == sid).values(points=0))
+        for uid, pts in per_user.items():
+            db.execute(update(User).where(User.id == uid).values(total_score=User.total_score - pts))
+        db.commit()
+        if per_user:
+            logging.getLogger("startup").info("licence points removed from %d users", len(per_user))
+    finally:
+        db.close()
+
+
 def _tick_once() -> None:
     """Ալիքի օրական քվիզ և հիշեցումներ. սերվերն ինքն է ստուգում, երբ արթուն է (GitHub cron-ը անվստահելի է)։"""
     from .database import SessionLocal
@@ -49,6 +72,10 @@ async def lifespan(app: FastAPI):
             except Exception:
                 pass
     app.state.answer_key = load_answer_key(settings.cases_dir)
+    try:
+        _strip_lic_points()
+    except Exception as e:
+        logging.getLogger("startup").warning("lic points cleanup failed: %s", e)
     bot.register_webhook()
     task = asyncio.create_task(_ticker()) if engine.dialect.name == "postgresql" else None
     yield

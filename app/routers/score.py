@@ -29,7 +29,7 @@ def answer(
     try:
         res = submit_answer(
             db, user, body.case_id, body.selected_index,
-            request.app.state.answer_key, settings.points_per_case, settings.timezone,
+            request.app.state.answer_key, 0 if plus_svc.lic_spec(body.case_id) else settings.points_per_case, settings.timezone,
         )
     except UnknownCase:
         raise HTTPException(404, "Unknown case_id")

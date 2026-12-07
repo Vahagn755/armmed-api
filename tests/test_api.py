@@ -344,3 +344,12 @@ def test_plus_does_not_unlock_licence(client, key, monkeypatch):
     assert client.get(f"/api/plus/lic/answers/{ent.lic_spec(cid)}", headers=P).status_code == 403
     assert client.get("/api/plus/lic/me", headers=OLD).json()["all"] is True  # հին գնորդը՝ մինչև ժամկետի ավարտը
     assert answer(client, OLD, cid, key[cid]).status_code == 200
+
+
+def test_licence_gives_no_points(client, key):
+    from app.services import entitlements as ent
+    lic = [k for k in key if ent.lic_spec(k) and not ent.is_plus_case(k)]
+    cid = lic[0]
+    h = init_headers(7401, "L")
+    r = answer(client, h, cid, key[cid]).json()
+    assert r["correct"] is True and r["points_awarded"] == 0
