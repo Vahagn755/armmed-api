@@ -10,6 +10,16 @@ from ..security import get_current_user
 from ..services import leaderboard as lb
 from .avatar import avatar_url
 
+from datetime import datetime, timedelta, timezone
+
+
+def _live_streak(u) -> int:
+    """Շարքը հաշվվում է միայն եթե վերջին ակտիվությունը այսօր կամ երեկ է։"""
+    if not u.last_active_date:
+        return 0
+    return u.streak_days if u.last_active_date >= (datetime.now(timezone.utc) + timedelta(hours=4)).date() - timedelta(days=1) else 0
+
+
 router = APIRouter(prefix="/api/leaderboard", tags=["leaderboard"])
 
 
@@ -21,7 +31,7 @@ def _my_stats(db: Session, user: User) -> MyStats:
         username=user.username,
         total_score=user.total_score,
         cases_solved=user.cases_solved,
-        streak_days=user.streak_days,
+        streak_days=_live_streak(user),
         is_hidden=user.is_hidden,
         avatar=avatar_url(user.id),
     )
@@ -42,7 +52,7 @@ def top_players(
             username=u.username,
             total_score=u.total_score,
             cases_solved=u.cases_solved,
-            streak_days=u.streak_days,
+            streak_days=_live_streak(u),
             is_me=(u.id == user.id),
             avatar=avatar_url(u.id),
         )
