@@ -53,7 +53,7 @@ def _top(db: Session, user: User, period: str) -> dict:
         .limit(50)
     ).all()
     players = [
-        {"rank": i, "name": r.first_name or r.username or "Անանուն", "points": int(r.pts), "cases": int(r.cnt), "is_me": r.id == user.id, "avatar": avatar_url(r.id)}
+        {"uid": r.id, "rank": i, "name": r.first_name or r.username or "Անանուն", "points": int(r.pts), "cases": int(r.cnt), "is_me": r.id == user.id, "avatar": avatar_url(r.id)}
         for i, r in enumerate(rows, start=1)
     ]
     mine = db.scalar(select(func.coalesce(func.sum(SolvedCase.points), 0)).where(
