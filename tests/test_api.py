@@ -355,3 +355,16 @@ def test_licence_gives_no_points(client, key):
     h = init_headers(7401, "L")
     r = answer(client, h, cid, key[cid]).json()
     assert r["correct"] is True and r["points_awarded"] == 0
+
+
+def test_public_profile(client, key, free_cases):
+    a, b = init_headers(2001), init_headers(2002)
+    answer(client, a, free_cases[0], key[free_cases[0]])
+    top = client.get("/api/leaderboard/top", headers=a).json()["players"]
+    uid = next(p["uid"] for p in top if p["is_me"])
+    r = client.get(f"/api/leaderboard/user/{uid}", headers=b)
+    assert r.status_code == 200 and r.json()["cases_solved"] == 1 and "telegram_id" not in r.json()
+    # թաքցրածը չի երևում ուրիշներին
+    client.patch("/api/leaderboard/me/visibility", json={"is_hidden": True}, headers=a)
+    assert client.get(f"/api/leaderboard/user/{uid}", headers=b).status_code == 404
+    assert client.get(f"/api/leaderboard/user/{uid}", headers=a).status_code == 200

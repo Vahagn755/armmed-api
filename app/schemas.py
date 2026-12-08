@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class PlayerRow(BaseModel):
+    uid: int = 0
     rank: int
     name: str
     username: str | None
