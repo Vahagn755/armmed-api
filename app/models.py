@@ -214,3 +214,15 @@ class Report(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     __table_args__ = (UniqueConstraint("telegram_id", "case_id", name="uq_report_user_case"),)
+
+
+class DiagMiss(Base):
+    """«Ախտորոշում» խաղում գրված, բայց չճանաչված պատասխանները՝ որպեսզի ավելացնենք պակաս անունները։"""
+
+    __tablename__ = "diag_misses"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    dx: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    text: Mapped[str] = mapped_column(String(80), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

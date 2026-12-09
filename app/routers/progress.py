@@ -14,7 +14,8 @@ from ..security import get_current_user
 router = APIRouter(prefix="/api/progress", tags=["progress"])
 
 ALLOWED = {"xp", "streak", "last", "done", "ach", "totalOk", "totalAns", "bestCombo",
-           "duels", "duelWins", "perfect", "wrongSet", "ts"}
+           "duels", "duelWins", "perfect", "wrongSet", "ts",
+           "g_hist", "g_pharm", "g_pulse", "g_diag"}  # g_* = խաղերի առաջընթաց (հավելվածն է միավորում)
 MAX_BYTES = 120_000
 
 

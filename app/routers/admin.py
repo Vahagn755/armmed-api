@@ -50,7 +50,7 @@ def overview(db: Session = Depends(get_db), _: User = Depends(owner_only)):
         "lic_buyers": cnt(select(func.count(LicPurchase.id))),
         "referrals": cnt(select(func.count(Referral.id)).where(Referral.status == "rewarded")),
         "reports_total": cnt(select(func.count(Report.id))),
-        "reports": [{"case_id": c, "n": n, "q": case_text(c)[:160]} for c, n in top],
+        "reports": [{"case_id": c, "n": n, "q": (case_text(c) or c)[:160]} for c, n in top],
         "purchases": [{"tg": p.telegram_id, "stars": p.stars, "plan": p.plan or "—",
                        "at": p.created_at.isoformat() if p.created_at else None} for p in recent],
         "recent_users": [{"name": u.first_name or u.username or "Անանուն", "tg": u.telegram_id, "score": u.total_score,

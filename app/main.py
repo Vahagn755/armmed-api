@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .cases import load_answer_key
 from .config import get_settings
 from .database import Base, engine
-from .routers import admin, avatar, bot, report, channel, duels, leaderboard, league, plus, progress, referral, remind, score, webauth
+from .routers import admin, avatar, bot, feedback, report, channel, duels, leaderboard, league, plus, progress, referral, remind, score, webauth
 
 
 def _strip_lic_points() -> None:
@@ -97,6 +97,7 @@ def create_app() -> FastAPI:
     app.include_router(plus.router)
     app.include_router(referral.router)
     app.include_router(report.router)
+    app.include_router(feedback.router)
     app.include_router(admin.router)
     app.include_router(duels.router)
     app.include_router(league.router)
