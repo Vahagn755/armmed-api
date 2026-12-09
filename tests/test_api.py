@@ -368,3 +368,22 @@ def test_public_profile(client, key, free_cases):
     client.patch("/api/leaderboard/me/visibility", json={"is_hidden": True}, headers=a)
     assert client.get(f"/api/leaderboard/user/{uid}", headers=b).status_code == 404
     assert client.get(f"/api/leaderboard/user/{uid}", headers=a).status_code == 200
+
+
+def test_channel_announcement_once(client, sent, monkeypatch):
+    from app.routers import channel
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 10, 11, 5, tzinfo=tz)
+
+    monkeypatch.setattr(channel, "datetime", FakeDT)
+    sent.clear()
+    assert client.post("/api/cron/channel").json()["posted"] == 1
+    kinds = [m for m, _ in sent]
+    assert kinds == ["sendPoll", "sendMessage"]
+    assert "url" in sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]
+    sent.clear()
+    assert client.post("/api/cron/channel").json()["skipped"] == "already"
+    assert sent == []

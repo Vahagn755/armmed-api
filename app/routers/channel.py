@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -49,6 +49,45 @@ def _poll(c: dict) -> dict:
     }
 
 
+ANNOUNCE_HOUR = 99  # ChannelPost-ի «կեղծ» ժամ՝ հայտարարության գրառումը մեկ անգամ անելու համար
+ANNOUNCE = {  # ամսաթիվ (Երևանի ժամանակով) → հայտարարություն, որը հրապարակվում է օրվա հարցից անմիջապես հետո
+    date(2026, 12, 10): {
+        "text": ("🆕 <b>MedQuiz Armenia — նոր տարբերակ</b>\n\n"
+                 "Հավելվածում նոր բաժիններ են.\n"
+                 "🩺 <b>Ախտորոշում</b> — կարդա հիվանդի պատմությունը և գուշակիր ախտորոշումը\n"
+                 "💊 <b>Դեղատան հերթափոխ</b> — 270+ դեղ՝ տեսակավորիր խմբերով\n"
+                 "🩸 <b>Արյան հոսք</b> — թռիր և հպվիր ճիշտ պատասխանին\n"
+                 "🔬 <b>Հյուսվածաբանություն</b> — ճանաչիր հյուսվածքները նկարների վրա\n\n"
+                 "Բաժինները խմբավորված են՝ Սովորիր, Քննություններ, Խաղեր։\n"
+                 "Թարմացնելու համար փակիր հավելվածը և նորից բացիր 👇"),
+        "button": "🆕 Բացել նոր տարբերակը",
+    },
+}
+
+
+def _announce(db: Session, now: datetime) -> None:
+    from .bot import tg_call
+    a = ANNOUNCE.get(now.date())
+    if not a:
+        return
+    if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == ANNOUNCE_HOUR)):
+        return
+    row = ChannelPost(slot_date=now.date(), slot_hour=ANNOUNCE_HOUR, case_id="announce")
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return
+    try:
+        tg_call("sendMessage", {"chat_id": CHANNEL, "text": a["text"], "parse_mode": "HTML", "disable_web_page_preview": True,
+                                "reply_markup": {"inline_keyboard": [[{"text": a["button"], "url": APP_LINK}]]}})
+    except Exception as e:
+        log.warning("announce failed: %s", e)
+        db.delete(row)
+        db.commit()
+
+
 @router.post("/api/cron/channel")
 def cron_channel(db: Session = Depends(get_db)):
     from .bot import tg_call
@@ -57,6 +96,7 @@ def cron_channel(db: Session = Depends(get_db)):
     if slot is None:
         return {"posted": 0, "skipped": "no_slot"}
     if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == slot)):
+        _announce(db, now)
         return {"posted": 0, "skipped": "already"}
     pool = _pool()
     used = set(db.scalars(select(ChannelPost.case_id)))
@@ -80,6 +120,7 @@ def cron_channel(db: Session = Depends(get_db)):
         db.delete(row)
         db.commit()
         return {"posted": 0, "error": str(e)[:120]}
+    _announce(db, now)
     return {"posted": 1, "case": c["id"]}
 
 
