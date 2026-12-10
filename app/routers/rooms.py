@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import PharmRoom, PharmRoomEntry, User
 from ..security import get_current_user
+from .admin import owner_only
 from .avatar import avatar_url_tg
 
 router = APIRouter(prefix="/api/rooms", tags=["rooms"])
@@ -182,4 +183,15 @@ def room_result(code: str, body: RoomResult, db: Session = Depends(get_db), user
         raise HTTPException(400, "too_early")
     e.score, e.wrong = body.ok - body.wrong, body.wrong
     db.commit()
+    return _view(db, r, user.telegram_id)
+
+
+@router.delete("/{code}/my-entry")
+def delete_my_entry(code: str, db: Session = Depends(get_db), user: User = Depends(owner_only)):
+    """Միայն սեփականատիրոջ համար՝ ջնջել իր արդյունքը (թեստերից հետո)։"""
+    r = _get(db, code)
+    e = db.scalar(select(PharmRoomEntry).where(PharmRoomEntry.room_id == r.id, PharmRoomEntry.telegram_id == user.telegram_id))
+    if e is not None:
+        db.delete(e)
+        db.commit()
     return _view(db, r, user.telegram_id)

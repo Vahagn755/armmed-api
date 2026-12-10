@@ -45,3 +45,9 @@ def test_first_contest_is_extended(client, monkeypatch):
     assert client.get("/api/rooms/weekly", headers=a).json()["code"] == "w202650"
     monkeypatch.setattr(rooms, "_now", lambda: datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc))  # ավարտից հետո՝ նոր շաբաթական
     assert client.get("/api/rooms/weekly", headers=a).json()["code"] == "w202652"
+
+
+def test_delete_my_entry_owner_only(client):
+    h = init_headers(9331)
+    code = client.get("/api/rooms/weekly", headers=h).json()["code"]
+    assert client.delete(f"/api/rooms/{code}/my-entry", headers=h).status_code == 403
