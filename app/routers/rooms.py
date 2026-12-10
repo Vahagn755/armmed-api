@@ -84,6 +84,18 @@ def _week_bounds(now=None):
     return start, start + timedelta(days=7)
 
 
+# Առաջին մրցույթը երկար է (2 շաբաթ)՝ կոդ → ավարտի ժամանակ (Երևանի ժամով)
+EXTEND_UNTIL = {"w202650": datetime(2026, 12, 24, 0, 0, tzinfo=ZoneInfo("Asia/Yerevan"))}
+
+
+def _extended_active(db: Session, code_now: str):
+    """Եթե ընթացքի մեջ է երկարաձգված մրցույթ, որի կոդը ընթացիկ շաբաթվանից հին է՝ վերադարձնում է նրա կոդը։"""
+    for code, end in EXTEND_UNTIL.items():
+        if code < code_now and _now() < end.astimezone(timezone.utc):
+            return code
+    return None
+
+
 def _week_code(start: datetime) -> str:
     y, w, _ = start.isocalendar()
     return f"w{y}{w:02d}"
@@ -91,7 +103,12 @@ def _week_code(start: datetime) -> str:
 
 def _weekly_room(db: Session, start: datetime, end: datetime, create: bool) -> PharmRoom | None:
     code = _week_code(start)
+    if code in EXTEND_UNTIL:
+        end = EXTEND_UNTIL[code]
     r = db.scalar(select(PharmRoom).where(PharmRoom.code == code))
+    if r is not None and code in EXTEND_UNTIL and _aware(r.ends_at) != end.astimezone(timezone.utc):
+        r.ends_at = end.astimezone(timezone.utc)
+        db.commit()
     if r is None and create:
         y, w, _ = start.isocalendar()
         r = PharmRoom(code=code, creator_id=0, creator_name="MedQuiz", seed=(y * 100 + w) * 7919 % (2**31 - 1) + 1,
@@ -109,6 +126,12 @@ def _weekly_room(db: Session, start: datetime, end: datetime, create: bool) -> P
 def weekly(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     """Շաբաթական ընդհանուր մրցույթ. ամեն երկուշաբթի նոր դեղեր և դատարկ աղյուսակ։"""
     start, end = _week_bounds()
+    ext = _extended_active(db, _week_code(start))
+    if ext:  # երկարաձգված առաջին մրցույթը դեռ ընթանում է
+        y, w = int(ext[1:5]), int(ext[5:])
+        from datetime import date as _d
+        mon = datetime.combine(_d.fromisocalendar(y, w, 1), datetime.min.time(), tzinfo=YER)
+        start, end = mon, mon + timedelta(days=7)
     r = _weekly_room(db, start, end, True)
     v = _view(db, r, user.telegram_id)
     v["weekly"] = True

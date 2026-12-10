@@ -113,6 +113,10 @@ def _weekly_contest(db: Session, now: datetime) -> None:
     """Ամեն երկուշաբթի՝ օրվա հարցից հետո, մեկ անգամ։"""
     if now.weekday() != 0:
         return
+    from . import rooms
+    start, _ = rooms._week_bounds(now)
+    if rooms._extended_active(db, rooms._week_code(start)):
+        return  # առաջին (երկար) մրցույթը դեռ ընթանում է
     from .bot import tg_call
     if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == WEEKLY_CONTEST_HOUR)):
         return
@@ -132,10 +136,44 @@ def _weekly_contest(db: Session, now: datetime) -> None:
         db.commit()
 
 
+ONEOFF_HOUR = 97
+ONEOFF = {  # ամսաթիվ → (ժամ, րոպե, հայտարարություն). Հրապարակվում է առաջին cron-ի ժամանակ այդ պահից հետո
+    date(2026, 12, 10): (16, 25, {
+        "text": "🏁 <b>Դեղատան մրցույթ՝ առաջին անգամ</b>\n\n💊 1 րոպե, նույն դեղերը բոլորի համար։ Ճիշտ +1, սխալ −1։ Խաղում ես մեկ անգամ։\n"
+                "📅 Մրցույթը տևում է երկու շաբաթ՝ մինչև դեկտեմբերի 24-ը։ Հետո՝ ամեն շաբաթ նոր մրցույթ։\n\n"
+                "Մտիր, թարմացրու հավելվածը և ցույց տուր՝ դու որ տեղն ես 👇",
+        "button": "🏁 Մասնակցել մրցույթին"}),
+}
+
+
+def _oneoff(db: Session, now: datetime) -> None:
+    a = ONEOFF.get(now.date())
+    if not a or (now.hour, now.minute) < (a[0], a[1]):
+        return
+    from .bot import tg_call
+    if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == ONEOFF_HOUR)):
+        return
+    row = ChannelPost(slot_date=now.date(), slot_hour=ONEOFF_HOUR, case_id="oneoff")
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return
+    try:
+        tg_call("sendMessage", {"chat_id": CHANNEL, "text": a[2]["text"], "parse_mode": "HTML", "disable_web_page_preview": True,
+                                "reply_markup": {"inline_keyboard": [[{"text": a[2]["button"], "url": APP_LINK}]]}})
+    except Exception as e:
+        log.warning("oneoff failed: %s", e)
+        db.delete(row)
+        db.commit()
+
+
 @router.post("/api/cron/channel")
 def cron_channel(db: Session = Depends(get_db)):
     from .bot import tg_call
     now = datetime.now(ZoneInfo(get_settings().timezone))
+    _oneoff(db, now)
     slot = next((h for h in HOURS if h <= now.hour < h + CATCH_UP and now.hour >= h), None)
     if slot is None:
         return {"posted": 0, "skipped": "no_slot"}

@@ -395,7 +395,7 @@ def test_channel_weekly_contest_post_on_monday_once(client, sent, monkeypatch):
     class FakeDT(datetime):
         @classmethod
         def now(cls, tz=None):
-            return datetime(2026, 12, 14, 11, 5, tzinfo=tz)  # երկուշաբթի
+            return datetime(2026, 12, 28, 11, 5, tzinfo=tz)  # երկուշաբթի
 
     monkeypatch.setattr(channel, "datetime", FakeDT)
     sent.clear()
@@ -405,3 +405,21 @@ def test_channel_weekly_contest_post_on_monday_once(client, sent, monkeypatch):
     sent.clear()
     client.post("/api/cron/channel")
     assert sent == []
+
+
+def test_channel_oneoff_posts_after_time_once(client, sent, monkeypatch):
+    from app.routers import channel
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 10, 17, 0, tzinfo=tz)
+
+    monkeypatch.setattr(channel, "datetime", FakeDT)
+    sent.clear()
+    client.post("/api/cron/channel")
+    texts = [p["text"] for m, p in sent if m == "sendMessage"]
+    assert any("առաջին անգամ" in t for t in texts)
+    sent.clear()
+    client.post("/api/cron/channel")
+    assert not any(m == "sendMessage" and "առաջին անգամ" in p["text"] for m, p in sent)

@@ -32,3 +32,16 @@ def test_weekly_room_same_for_all_and_bounds(client):
     assert r1["secs_left"] > 0
     st, en = rooms._week_bounds(datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc))
     assert st.weekday() == 0 and (en - st).days == 7 and rooms._week_code(st) == "w202650"
+
+
+def test_first_contest_is_extended(client, monkeypatch):
+    from datetime import datetime, timezone
+    from app.routers import rooms
+    a = init_headers(9321)
+    monkeypatch.setattr(rooms, "_now", lambda: datetime(2026, 12, 10, 13, 0, tzinfo=timezone.utc))
+    v1 = client.get("/api/rooms/weekly", headers=a).json()
+    assert v1["code"] == "w202650" and 13 * 86400 < v1["secs_left"] < 14 * 86400
+    monkeypatch.setattr(rooms, "_now", lambda: datetime(2026, 12, 16, 9, 0, tzinfo=timezone.utc))  # հաջորդ շաբաթ, դեռ երկար մրցույթի մեջ
+    assert client.get("/api/rooms/weekly", headers=a).json()["code"] == "w202650"
+    monkeypatch.setattr(rooms, "_now", lambda: datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc))  # ավարտից հետո՝ նոր շաբաթական
+    assert client.get("/api/rooms/weekly", headers=a).json()["code"] == "w202652"
