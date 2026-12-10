@@ -20,3 +20,15 @@ def test_room_flow(client, monkeypatch):
     assert client.get(f"/api/rooms/{code}", headers=a).json()["my_state"] == "none"
     assert client.post("/api/rooms", json={"seed": 0}, headers=a).status_code == 422
     assert client.get("/api/rooms/nope", headers=a).status_code == 404
+
+
+def test_weekly_room_same_for_all_and_bounds(client):
+    from datetime import datetime, timezone
+    from app.routers import rooms
+    a, b = init_headers(9311), init_headers(9312)
+    r1 = client.get("/api/rooms/weekly", headers=a).json()
+    r2 = client.get("/api/rooms/weekly", headers=b).json()
+    assert r1["code"] == r2["code"] and r1["seed"] == r2["seed"] and r1["weekly"] and not r1["closed"]
+    assert r1["secs_left"] > 0
+    st, en = rooms._week_bounds(datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc))
+    assert st.weekday() == 0 and (en - st).days == 7 and rooms._week_code(st) == "w202650"

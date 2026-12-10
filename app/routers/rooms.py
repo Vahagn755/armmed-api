@@ -2,6 +2,7 @@
 Միավոր = ճիշտ − սխալ, ոչ-ոքիի դեպքում՝ քիչ սխալ։"""
 import os
 import secrets
+from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -54,7 +55,7 @@ def _view(db: Session, r: PharmRoom, tid: int) -> dict:
     closed = _aware(r.ends_at) <= _now()
     state = "none" if mine is None else ("done" if mine.score is not None else "started")
     return {
-        "code": r.code, "kind": "room", "seed": r.seed, "closed": closed,
+        "code": r.code, "kind": "room", "weekly": r.code.startswith("w") and r.creator_id == 0, "seed": r.seed, "closed": closed,
         "link": f"https://t.me/{BOT_USERNAME}/{MINIAPP_SHORT}?startapp=room_{r.code}",
         "ends_at": _aware(r.ends_at).isoformat(), "secs_left": max(0, int((_aware(r.ends_at) - _now()).total_seconds())),
         "creator": r.creator_name, "total": len(rows), "my_state": state,
@@ -71,6 +72,51 @@ def create_room(body: RoomCreate, db: Session = Depends(get_db), user: User = De
     db.add(r)
     db.commit()
     return _view(db, r, user.telegram_id)
+
+
+YER = ZoneInfo("Asia/Yerevan")
+
+
+def _week_bounds(now=None):
+    """Շաբաթը սկսվում է երկուշաբթի 00:00-ին (Երևանի ժամով)։"""
+    n = (now or _now()).astimezone(YER)
+    start = (n - timedelta(days=n.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(days=7)
+
+
+def _week_code(start: datetime) -> str:
+    y, w, _ = start.isocalendar()
+    return f"w{y}{w:02d}"
+
+
+def _weekly_room(db: Session, start: datetime, end: datetime, create: bool) -> PharmRoom | None:
+    code = _week_code(start)
+    r = db.scalar(select(PharmRoom).where(PharmRoom.code == code))
+    if r is None and create:
+        y, w, _ = start.isocalendar()
+        r = PharmRoom(code=code, creator_id=0, creator_name="MedQuiz", seed=(y * 100 + w) * 7919 % (2**31 - 1) + 1,
+                      ends_at=end.astimezone(timezone.utc))
+        db.add(r)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            r = db.scalar(select(PharmRoom).where(PharmRoom.code == code))
+    return r
+
+
+@router.get("/weekly")
+def weekly(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Շաբաթական ընդհանուր մրցույթ. ամեն երկուշաբթի նոր դեղեր և դատարկ աղյուսակ։"""
+    start, end = _week_bounds()
+    r = _weekly_room(db, start, end, True)
+    v = _view(db, r, user.telegram_id)
+    v["weekly"] = True
+    prev = _weekly_room(db, start - timedelta(days=7), start, False)
+    if prev is not None:
+        pv = _view(db, prev, user.telegram_id)
+        v["prev"] = {"code": prev.code, "total": pv["total"], "top": pv["entries"][:3]}
+    return v
 
 
 @router.get("/{code}")
