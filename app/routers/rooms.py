@@ -1,0 +1,116 @@
+"""Դեղատան մրցույթ՝ մեկ հղում, շատ մասնակից։ Ամեն մեկը խաղում է մեկ անգամ՝ 60 վրկ, նույն դեղերը (seed)։
+Միավոր = ճիշտ − սխալ, ոչ-ոքիի դեպքում՝ քիչ սխալ։"""
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..models import PharmRoom, PharmRoomEntry, User
+from ..security import get_current_user
+from .avatar import avatar_url_tg
+
+router = APIRouter(prefix="/api/rooms", tags=["rooms"])
+BOT_USERNAME = os.getenv("BOT_USERNAME", "ArmMedQuiz_bot")
+MINIAPP_SHORT = os.getenv("MINIAPP_SHORT_NAME", "MED_Quiz")
+ROUND_SECONDS = 60
+RESTART_AFTER = 90  # եթե սկսել է, բայց 90 վրկ-ից հետո էլ չի ավարտել (փակել է հավելվածը), թույլ ենք տալիս նորից
+
+
+class RoomCreate(BaseModel):
+    seed: int = Field(ge=1, le=2**31 - 1)
+    hours: int = Field(default=24, ge=1, le=168)
+
+
+class RoomResult(BaseModel):
+    ok: int = Field(ge=0, le=60)
+    wrong: int = Field(ge=0, le=120)
+
+
+def _aware(dt):
+    return dt if dt is None or dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def _get(db: Session, code: str) -> PharmRoom:
+    r = db.scalar(select(PharmRoom).where(PharmRoom.code == code))
+    if r is None:
+        raise HTTPException(404, "room_not_found")
+    return r
+
+
+def _view(db: Session, r: PharmRoom, tid: int) -> dict:
+    rows = db.scalars(select(PharmRoomEntry).where(PharmRoomEntry.room_id == r.id, PharmRoomEntry.score.is_not(None))).all()
+    rows.sort(key=lambda e: (-e.score, e.wrong))
+    mine = db.scalar(select(PharmRoomEntry).where(PharmRoomEntry.room_id == r.id, PharmRoomEntry.telegram_id == tid))
+    closed = _aware(r.ends_at) <= _now()
+    state = "none" if mine is None else ("done" if mine.score is not None else "started")
+    return {
+        "code": r.code, "kind": "room", "seed": r.seed, "closed": closed,
+        "link": f"https://t.me/{BOT_USERNAME}/{MINIAPP_SHORT}?startapp=room_{r.code}",
+        "ends_at": _aware(r.ends_at).isoformat(), "secs_left": max(0, int((_aware(r.ends_at) - _now()).total_seconds())),
+        "creator": r.creator_name, "total": len(rows), "my_state": state,
+        "my_rank": next((i + 1 for i, e in enumerate(rows) if e.telegram_id == tid), None),
+        "entries": [{"name": e.name or "Անանուն", "avatar": avatar_url_tg(e.telegram_id), "score": e.score, "wrong": e.wrong,
+                     "me": e.telegram_id == tid} for e in rows[:50]],
+    }
+
+
+@router.post("")
+def create_room(body: RoomCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    r = PharmRoom(code=secrets.token_urlsafe(6).replace("-", "a").replace("_", "b"), creator_id=user.telegram_id,
+                  creator_name=user.first_name or "", seed=body.seed, ends_at=_now() + timedelta(hours=body.hours))
+    db.add(r)
+    db.commit()
+    return _view(db, r, user.telegram_id)
+
+
+@router.get("/{code}")
+def get_room(code: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return _view(db, _get(db, code), user.telegram_id)
+
+
+@router.post("/{code}/start")
+def start_room(code: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    r = _get(db, code)
+    if _aware(r.ends_at) <= _now():
+        raise HTTPException(409, "room_closed")
+    e = db.scalar(select(PharmRoomEntry).where(PharmRoomEntry.room_id == r.id, PharmRoomEntry.telegram_id == user.telegram_id))
+    if e is None:
+        db.add(PharmRoomEntry(room_id=r.id, telegram_id=user.telegram_id, name=user.first_name or "", started_at=_now()))
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(409, "already_started")
+    elif e.score is not None:
+        raise HTTPException(409, "already_played")
+    elif (_now() - _aware(e.started_at)).total_seconds() > RESTART_AFTER:
+        e.started_at = _now()
+        db.commit()
+    else:
+        raise HTTPException(409, "already_started")
+    return {"ok": True, "seed": r.seed}
+
+
+@router.post("/{code}/result")
+def room_result(code: str, body: RoomResult, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    r = _get(db, code)
+    e = db.scalar(select(PharmRoomEntry).where(PharmRoomEntry.room_id == r.id, PharmRoomEntry.telegram_id == user.telegram_id))
+    if e is None:
+        raise HTTPException(400, "not_started")
+    if e.score is not None:
+        raise HTTPException(409, "already_played")
+    if (_now() - _aware(e.started_at)).total_seconds() < ROUND_SECONDS - 5:
+        raise HTTPException(400, "too_early")
+    e.score, e.wrong = body.ok - body.wrong, body.wrong
+    db.commit()
+    return _view(db, r, user.telegram_id)

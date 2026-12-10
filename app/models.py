@@ -239,3 +239,30 @@ class UsageDay(Base):
     act: Mapped[str] = mapped_column(String(24), index=True, nullable=False)
     day: Mapped[date] = mapped_column(Date, index=True, nullable=False)
     n: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+
+
+class PharmRoom(Base):
+    """Դեղատան մրցույթ՝ մեկ հղում, շատ մասնակից, 1 րոպե, նույն դեղերը (seed)։"""
+
+    __tablename__ = "pharm_rooms"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    code: Mapped[str] = mapped_column(String(16), unique=True, index=True, nullable=False)
+    creator_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    creator_name: Mapped[str] = mapped_column(String(128), nullable=False, default="")
+    seed: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PharmRoomEntry(Base):
+    __tablename__ = "pharm_room_entries"
+    __table_args__ = (UniqueConstraint("room_id", "telegram_id", name="uq_room_user"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    room_id: Mapped[int] = mapped_column(Integer, ForeignKey("pharm_rooms.id", ondelete="CASCADE"), index=True, nullable=False)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False, default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    wrong: Mapped[int | None] = mapped_column(Integer, nullable=True)
