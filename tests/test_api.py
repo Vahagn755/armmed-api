@@ -422,6 +422,7 @@ def test_channel_oneoff_posts_after_time_once(client, sent, monkeypatch):
     client.post("/api/cron/channel")
     texts = [p["text"] for m, p in sent if m == "sendMessage"]
     assert any("առաջին անգամ" in t for t in texts)
+    assert "startapp=room_w202650" in [p for m, p in sent if m == "sendMessage"][0]["reply_markup"]["inline_keyboard"][0][0]["url"]
     sent.clear()
     client.post("/api/cron/channel")
     assert not any(m == "sendMessage" and "առաջին անգամ" in p["text"] for m, p in sent)

@@ -109,6 +109,11 @@ def _contest_text(db: Session, now: datetime) -> str:
     return "\n".join(lines)
 
 
+def _week_code_now(now: datetime) -> str:
+    from . import rooms
+    return rooms._week_code(rooms._week_bounds(now)[0])
+
+
 def _weekly_contest(db: Session, now: datetime) -> None:
     """Ամեն երկուշաբթի՝ օրվա հարցից հետո, մեկ անգամ։"""
     if now.weekday() != 0:
@@ -129,7 +134,7 @@ def _weekly_contest(db: Session, now: datetime) -> None:
         return
     try:
         tg_call("sendMessage", {"chat_id": CHANNEL, "text": _contest_text(db, now), "parse_mode": "HTML", "disable_web_page_preview": True,
-                                "reply_markup": {"inline_keyboard": [[{"text": "🏁 Մասնակցել մրցույթին", "url": APP_LINK}]]}})
+                                "reply_markup": {"inline_keyboard": [[{"text": "🏁 Մասնակցել մրցույթին", "url": APP_LINK + "?startapp=room_" + _week_code_now(now)}]]}})
     except Exception as e:
         log.warning("contest announce failed: %s", e)
         db.delete(row)
@@ -162,7 +167,7 @@ def _oneoff(db: Session, now: datetime) -> None:
         return
     try:
         tg_call("sendMessage", {"chat_id": CHANNEL, "text": a[2]["text"], "parse_mode": "HTML", "disable_web_page_preview": True,
-                                "reply_markup": {"inline_keyboard": [[{"text": a[2]["button"], "url": APP_LINK}]]}})
+                                "reply_markup": {"inline_keyboard": [[{"text": a[2]["button"], "url": APP_LINK + "?startapp=room_w202650"}]]}})
     except Exception as e:
         log.warning("oneoff failed: %s", e)
         db.delete(row)
