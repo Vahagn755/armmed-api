@@ -34,6 +34,22 @@ class DuelResultIn(BaseModel):
     time_sec: int = Field(ge=0, le=3600)
 
 
+class PharmCreate(BaseModel):
+    seed: int = Field(ge=1, le=2**31 - 1)
+
+
+class PharmResultIn(BaseModel):
+    ok: int = Field(ge=0, le=60)
+    wrong: int = Field(ge=0, le=120)
+
+
+PHARM_SECONDS = 60
+
+
+def _is_pharm(d: Duel) -> bool:
+    return d.case_ids.startswith("pharm:")
+
+
 def _link(code: str) -> str:
     return f"https://t.me/{BOT_USERNAME}/{MINIAPP_SHORT}?startapp=duel_{code}"
 
@@ -72,6 +88,7 @@ def _view(d: Duel, tid: int) -> dict:
     return {
         "code": d.code,
         "link": _link(d.code),
+        "kind": "pharm" if _is_pharm(d) else "quiz",
         "case_ids": d.case_ids.split(","),
         "role": role,
         "status": "waiting" if d.opp_id is None else ("done" if both else "playing"),
@@ -102,6 +119,40 @@ def create_duel(body: DuelCreate, request: Request, db: Session = Depends(get_db
     return _view(d, user.telegram_id)
 
 
+@router.post("/pharm")
+def create_pharm_duel(body: PharmCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Դեղատան դուել՝ 60 վրկ, նույն դեղերի հերթականությունը (seed)։ Միավոր = ճիշտ − սխալ, ոչ-ոքիի դեպքում՝ քիչ սխալ։"""
+    d = Duel(code=secrets.token_urlsafe(6).replace("-", "a").replace("_", "b"), case_ids=f"pharm:{body.seed}",
+             creator_id=user.telegram_id, creator_name=user.first_name or "")
+    db.add(d)
+    db.commit()
+    return _view(d, user.telegram_id)
+
+
+@router.post("/{code}/result_pharm")
+def submit_pharm_result(code: str, body: PharmResultIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    d = _get(db, code)
+    if not _is_pharm(d):
+        raise HTTPException(400, "not_pharm")
+    role = _role(d, user.telegram_id)
+    if role == "none":
+        raise HTTPException(403, "not_in_duel")
+    if (role == "creator" and d.c_time is not None) or (role == "opponent" and d.o_time is not None):
+        raise HTTPException(409, "already_submitted")
+    started = _aware(d.c_started if role == "creator" else d.o_started)
+    if started is None or (datetime.now(timezone.utc) - started).total_seconds() < PHARM_SECONDS - 5:
+        raise HTTPException(400, "too_early")
+    score = body.ok - body.wrong
+    if role == "creator":
+        d.c_score, d.c_time = score, body.wrong
+    else:
+        d.o_score, d.o_time = score, body.wrong
+    db.commit()
+    v = _view(d, user.telegram_id)
+    v["my_score"] = score
+    return v
+
+
 @router.get("/mine")
 def my_duels(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     tid = user.telegram_id
@@ -114,7 +165,7 @@ def my_duels(db: Session = Depends(get_db), user: User = Depends(get_current_use
             continue  # 1 օրից հին, չսկսված դուելները չենք ցույց տալիս
         v = _view(d, tid)
         other = d.opp_name if v["role"] == "creator" else d.creator_name
-        out.append({"code": d.code, "link": v["link"], "status": v["status"], "role": v["role"],
+        out.append({"code": d.code, "kind": v["kind"], "link": v["link"], "status": v["status"], "role": v["role"],
                     "my_done": v["my_done"], "result": v["result"], "other": other or "",
                     "creator": v["creator"], "opponent": v["opponent"]})
     return {"duels": out}
