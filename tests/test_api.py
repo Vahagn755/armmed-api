@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 
@@ -398,6 +398,8 @@ def test_channel_weekly_contest_post_on_monday_once(client, sent, monkeypatch):
             return datetime(2026, 12, 28, 11, 5, tzinfo=tz)  # երկուշաբթի
 
     monkeypatch.setattr(channel, "datetime", FakeDT)
+    from app.routers import rooms
+    monkeypatch.setattr(rooms, "_now", lambda: datetime(2026, 12, 28, 7, 5, tzinfo=timezone.utc))
     sent.clear()
     assert client.post("/api/cron/channel").json()["posted"] == 1
     msgs = [p for m, p in sent if m == "sendMessage"]
