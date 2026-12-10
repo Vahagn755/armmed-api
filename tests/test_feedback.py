@@ -22,3 +22,11 @@ def test_progress_allows_game_keys(client):
     client.put("/api/progress", json={"data": {"g_pharm": {"best": 5}, "evil": 1}}, headers=h)
     d = client.get("/api/progress", headers=h).json()["data"]
     assert d == {"g_pharm": {"best": 5}}
+
+
+def test_usage_log_and_admin_only(client):
+    h = init_headers(9104)
+    assert client.post("/api/usage", json={"act": "diag"}, headers=h).json()["ok"]
+    assert client.post("/api/usage", json={"act": "diag"}, headers=h).json()["ok"]
+    assert not client.post("/api/usage", json={"act": "BAD ACT!"}, headers=h).json()["ok"]
+    assert client.get("/api/admin/usage", headers=h).status_code == 403

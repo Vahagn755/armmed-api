@@ -226,3 +226,16 @@ class DiagMiss(Base):
     dx: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
     text: Mapped[str] = mapped_column(String(80), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class UsageDay(Base):
+    """Օրական՝ ով որ բաժինն է բացել (հաշվիչ՝ օգտատեր+բաժին+օր)։"""
+
+    __tablename__ = "usage_days"
+    __table_args__ = (UniqueConstraint("telegram_id", "act", "day", name="uq_usage_user_act_day"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    act: Mapped[str] = mapped_column(String(24), index=True, nullable=False)
+    day: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    n: Mapped[int] = mapped_column(Integer, default=1, nullable=False)

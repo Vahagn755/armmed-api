@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import DiagMiss, Report, User
+from ..models import DiagMiss, Report, UsageDay, User
 from ..security import get_current_user
 from ..services.entitlements import now_utc
 from .admin import owner_only
@@ -74,3 +74,38 @@ def diag_misses(db: Session = Depends(get_db), _: User = Depends(owner_only)):
     rows = db.execute(select(DiagMiss.dx, DiagMiss.text, func.count(DiagMiss.id).label("n"))
                       .group_by(DiagMiss.dx, DiagMiss.text).order_by(func.count(DiagMiss.id).desc()).limit(60)).all()
     return {"items": [{"dx": d, "text": t, "n": n} for d, t, n in rows]}
+
+
+ACT_RE = __import__("re").compile(r"^[a-z0-9_]{1,24}$")
+
+
+@router.post("/usage")
+def usage(body: dict = Body(default={}), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    act = str(body.get("act") or "")
+    if not ACT_RE.match(act):
+        return {"ok": False}
+    day = now_utc().date()
+    row = db.scalar(select(UsageDay).where(UsageDay.telegram_id == user.telegram_id, UsageDay.act == act, UsageDay.day == day))
+    if row:
+        row.n = min(row.n + 1, 10000)
+    else:
+        db.add(UsageDay(telegram_id=user.telegram_id, act=act, day=day, n=1))
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+    return {"ok": True}
+
+
+@router.get("/admin/usage")
+def admin_usage(days: int = 7, db: Session = Depends(get_db), _: User = Depends(owner_only)):
+    days = max(1, min(days, 90))
+    today = now_utc().date()
+    since = today - timedelta(days=days - 1)
+    rows = db.execute(select(UsageDay.act, func.count(func.distinct(UsageDay.telegram_id)), func.sum(UsageDay.n))
+                      .where(UsageDay.day >= since).group_by(UsageDay.act)).all()
+    t = {a: u for a, u in db.execute(select(UsageDay.act, func.count(func.distinct(UsageDay.telegram_id)))
+                                     .where(UsageDay.day == today).group_by(UsageDay.act)).all()}
+    items = [{"act": a, "users": u, "opens": int(o or 0), "today": t.get(a, 0)} for a, u, o in rows]
+    items.sort(key=lambda x: (-x["users"], -x["opens"]))
+    return {"days": days, "items": items}
