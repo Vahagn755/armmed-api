@@ -88,6 +88,50 @@ def _announce(db: Session, now: datetime) -> None:
         db.commit()
 
 
+WEEKLY_CONTEST_HOUR = 98  # ChannelPost-ի «կեղծ» ժամ՝ երկուշաբթի օրվա մրցույթի հայտարարության համար
+
+
+def _contest_text(db: Session, now: datetime) -> str:
+    from datetime import timedelta
+    from html import escape
+    from ..models import PharmRoomEntry
+    from . import rooms
+    start, end = rooms._week_bounds(now)
+    prev = rooms._weekly_room(db, start - timedelta(days=7), start, False)
+    lines = ["🏁 <b>Նոր շաբաթվա դեղատան մրցույթը սկսվեց</b>", "", "💊 1 րոպե, նույն դեղերը բոլորի համար։ Ճիշտ +1, սխալ −1։ Խաղում ես մեկ անգամ, մրցույթը տևում է մինչև հաջորդ երկուշաբթի։"]
+    if prev is not None:
+        rows = db.scalars(select(PharmRoomEntry).where(PharmRoomEntry.room_id == prev.id, PharmRoomEntry.score.is_not(None))).all()
+        rows.sort(key=lambda e: (-e.score, e.wrong))
+        if rows:
+            m = ["🥇", "🥈", "🥉"]
+            lines += ["", "Անցած շաբաթվա հաղթողներ՝"] + [f"{m[i]} {escape(e.name or 'Անանուն')} — {e.score}" for i, e in enumerate(rows[:3])]
+    lines += ["", "Մտիր և ցույց տուր, թե որ տեղն ես 👇"]
+    return "\n".join(lines)
+
+
+def _weekly_contest(db: Session, now: datetime) -> None:
+    """Ամեն երկուշաբթի՝ օրվա հարցից հետո, մեկ անգամ։"""
+    if now.weekday() != 0:
+        return
+    from .bot import tg_call
+    if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == WEEKLY_CONTEST_HOUR)):
+        return
+    row = ChannelPost(slot_date=now.date(), slot_hour=WEEKLY_CONTEST_HOUR, case_id="contest")
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return
+    try:
+        tg_call("sendMessage", {"chat_id": CHANNEL, "text": _contest_text(db, now), "parse_mode": "HTML", "disable_web_page_preview": True,
+                                "reply_markup": {"inline_keyboard": [[{"text": "🏁 Մասնակցել մրցույթին", "url": APP_LINK}]]}})
+    except Exception as e:
+        log.warning("contest announce failed: %s", e)
+        db.delete(row)
+        db.commit()
+
+
 @router.post("/api/cron/channel")
 def cron_channel(db: Session = Depends(get_db)):
     from .bot import tg_call
@@ -97,6 +141,7 @@ def cron_channel(db: Session = Depends(get_db)):
         return {"posted": 0, "skipped": "no_slot"}
     if db.scalar(select(ChannelPost).where(ChannelPost.slot_date == now.date(), ChannelPost.slot_hour == slot)):
         _announce(db, now)
+        _weekly_contest(db, now)
         return {"posted": 0, "skipped": "already"}
     pool = _pool()
     used = set(db.scalars(select(ChannelPost.case_id)))
@@ -121,6 +166,7 @@ def cron_channel(db: Session = Depends(get_db)):
         db.commit()
         return {"posted": 0, "error": str(e)[:120]}
     _announce(db, now)
+    _weekly_contest(db, now)
     return {"posted": 1, "case": c["id"]}
 
 

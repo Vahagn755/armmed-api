@@ -163,7 +163,7 @@ def test_channel_daily_quiz_once_per_slot(client, sent, monkeypatch):
     class FakeDT(datetime):
         @classmethod
         def now(cls, tz=None):
-            return datetime(2026, 12, 7, 11, 5, tzinfo=tz)
+            return datetime(2026, 12, 8, 11, 5, tzinfo=tz)
 
     monkeypatch.setattr(channel, "datetime", FakeDT)
     sent.clear()
@@ -386,4 +386,22 @@ def test_channel_announcement_once(client, sent, monkeypatch):
     assert "url" in sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]
     sent.clear()
     assert client.post("/api/cron/channel").json()["skipped"] == "already"
+    assert sent == []
+
+
+def test_channel_weekly_contest_post_on_monday_once(client, sent, monkeypatch):
+    from app.routers import channel
+
+    class FakeDT(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 14, 11, 5, tzinfo=tz)  # երկուշաբթի
+
+    monkeypatch.setattr(channel, "datetime", FakeDT)
+    sent.clear()
+    assert client.post("/api/cron/channel").json()["posted"] == 1
+    msgs = [p for m, p in sent if m == "sendMessage"]
+    assert len(msgs) == 1 and "մրցույթ" in msgs[0]["text"]
+    sent.clear()
+    client.post("/api/cron/channel")
     assert sent == []
