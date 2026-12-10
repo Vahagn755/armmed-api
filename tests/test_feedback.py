@@ -55,5 +55,5 @@ def test_pharm_duel_result_and_winner(client, monkeypatch):
         client.post(f"/api/duels/{code}/start", headers=h)
     assert client.post(f"/api/duels/{code}/result_pharm", json={"ok": 10, "wrong": 2}, headers=a).json()["my_score"] == 8
     r = client.post(f"/api/duels/{code}/result_pharm", json={"ok": 9, "wrong": 0}, headers=b).json()
-    assert r["status"] == "done" and r["result"] == "lose"
+    assert r["status"] == "done" and r["result"] == "win"
     assert client.post(f"/api/duels/{code}/result_pharm", json={"ok": 1, "wrong": 0}, headers=b).status_code == 409
